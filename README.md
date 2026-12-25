@@ -8,8 +8,8 @@ Run one account, or a bunch of bots at once. Only use it on servers that allow b
 
 ```
 pkg install nodejs git
-git clone https://github.com/Just9OO/900-mineflayer
-cd 900-mineflayer
+git clone https://github.com/Just9OO/900-Mineflayer
+cd 900-Mineflayer
 npm install
 node bot.js
 ```
