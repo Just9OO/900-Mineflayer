@@ -1,0 +1,20 @@
+{
+  "name": "900-mineflayer",
+  "version": "2.2.0",
+  "description": "900 Mineflayer: full-screen terminal client for offline-mode Minecraft accounts, built on mineflayer",
+  "main": "bot.js",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "node bot.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "mineflayer": "^4.39.1",
+    "prismarine-chat": "*",
+    "prismarine-item": "*",
+    "vec3": "*"
+  }
+}
