@@ -337,8 +337,8 @@ App.pages.control = {
       h('div', { class: 'col' },
         card('Movement',
           h('div', { class: 'pads' },
-            h('div', { class: 'pad' }, h('div', { class: 'row' }, hold('forward', 'up')), h('div', { class: 'row' }, hold('left', 'left'), hold('back', 'down'), hold('right', 'right'))),
-            h('div', { class: 'pad' }, h('div', { class: 'row' }, look('up', 0, 15)), h('div', { class: 'row' }, look('turnl', 45, 0), look('down', 0, -15), look('turnr', -45, 0)))),
+            h('div', { class: 'pad' }, h('div', { class: 'pad-name', text: 'Move' }), h('div', { class: 'row' }, hold('forward', 'up')), h('div', { class: 'row' }, hold('left', 'left'), hold('back', 'down'), hold('right', 'right'))),
+            h('div', { class: 'pad' }, h('div', { class: 'pad-name', text: 'Look' }), h('div', { class: 'row' }, look('up', 0, 15)), h('div', { class: 'row' }, look('turnl', 45, 0), look('down', 0, -15), look('turnr', -45, 0)))),
           h('div', { class: 'row wrap', style: 'margin-top:6px' }, hold('jump', null, 'Jump'), mode('sneak', 'Sneak'), mode('sprint', 'Sprint'),
             button('Attack', function () { act('attack') }), button('Use item', function () { command('.use') }), button('Interact', function () { act('interact') }))),
         card('Quick actions', h('div', { class: 'row wrap' }, cmd('Bot check', '.bot-check'), cmd('Turn around', '.around'), cmd('Come to me', '.come'), cmd('Stop moving', '.stop', 'danger'), cmd('Report', '.report'))),
@@ -512,11 +512,11 @@ App.pages.world = {
     }
     if (changed(f.tab, [d.header, d.footer])) {
       fill(f.tab)
-      ;[d.header, d.footer].forEach(function (t) { if (t) f.tab.appendChild(ansi(h('div', { class: 'line', style: 'background:var(--term);color:var(--term-text);padding:6px 8px;border-radius:6px;margin-bottom:6px' }), t)) })
+      ;[d.header, d.footer].forEach(function (t) { if (t && t.replace(/\x1b\[[0-9;]*m/g, '').trim()) f.tab.appendChild(ansi(h('div', { class: 'line', style: 'background:var(--term);color:var(--term-text);padding:6px 8px;border-radius:6px;margin-bottom:6px' }), t)) })
     }
     if (changed(f.players, d.players)) {
-      fill(f.players, h('p', { class: 'muted', text: d.players.length + ' players' }), d.players.map(function (p) {
-        return h('div', { class: 'item-row' }, ansi(h('div', { class: 'grow cut selectable', style: 'background:var(--term);color:var(--term-text);padding:2px 8px;border-radius:5px' }), p.shown),
+      fill(f.players, h('p', { class: 'muted', text: d.players.length + (d.players.length === 1 ? ' player' : ' players') }), d.players.map(function (p) {
+        return h('div', { class: 'item-row' }, h('div', { class: 'grow cut' }, ansi(h('span', { class: 'mc-name selectable' }), p.shown)),
           h('span', { class: 'muted', text: p.ping !== null && p.ping !== undefined ? p.ping + ' ms' : '' }),
           button('Follow', function () { command('.follow ' + p.name) }, 'small'))
       }))

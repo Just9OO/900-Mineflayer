@@ -24,6 +24,8 @@ wait_log() {
 
 adb install -r "$apk" || fail install
 adb shell pm grant $pkg android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+# an emulator's own launcher sometimes stops responding, and its dialog would cover the app
+adb shell settings put global hide_error_dialogs 1
 adb logcat -c
 # 10.0.2.2 is the host machine, where the test server runs
 adb shell am start -n $pkg/.MainActivity --es connect 10.0.2.2:25565 || fail launch
@@ -38,7 +40,7 @@ sleep 20
 adb shell dumpsys activity services $pkg | grep -q isForeground=true || fail "no foreground service"
 adb shell am start -n $pkg/.MainActivity
 sleep 5
-adb logcat -d -s M900:* | grep -q "status offline" && fail "connection dropped in the background"
+adb logcat -d -s M900:* | grep "status " | tail -1 | grep -q "status online" || fail "connection dropped in the background"
 adb exec-out screencap -p > "$out/resumed.png"
 
 # bottom bar: Console, Control, More

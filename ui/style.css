@@ -130,6 +130,8 @@ option { background: var(--surface); }
 .slot button.held { border-color: var(--ok); }
 
 /* movement pad */
+.pad-name { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+.mc-name { background: var(--term); color: var(--term-text); padding: 2px 8px; border-radius: 5px; }
 .pads { display: flex; flex-wrap: wrap; justify-content: space-around; }
 .pad { display: flex; flex-direction: column; align-items: center; margin: 4px 8px; }
 .pad .row { margin-bottom: 8px; }

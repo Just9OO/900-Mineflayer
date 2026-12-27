@@ -78,9 +78,11 @@
     if (App.state) paintState(App.state)
   })
   on('state', function (m) {
-    var clientChanged = App.config && App.config.client !== m.data.client
+    var old = App.state
+    var stale = (App.config && App.config.client !== m.data.client) ||
+      (old && (old.address !== m.data.address || old.username !== m.data.username))
     App.state = m.data
-    if (clientChanged) refreshConfig()
+    if (stale) refreshConfig()
     paintState(m.data)
   })
   on('log', function (m) {
