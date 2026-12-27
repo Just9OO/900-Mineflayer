@@ -58,7 +58,8 @@ jobs:
           cp app/build/outputs/apk/arm32/release/*.apk "$RUNNER_TEMP/apk/900-Mineflayer-$v-armv7.apk"
           cp app/build/outputs/apk/x64/release/*.apk "$RUNNER_TEMP/apk/900-Mineflayer-$v-x86_64.apk"
           cp app/build/outputs/apk/x64/debug/*.apk "$RUNNER_TEMP/test/debug.apk"
-          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$RUNNER_TEMP/apk/900-Mineflayer-$v-universal.apk" || exit 1
+          signer=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$signer" verify --print-certs "$RUNNER_TEMP/apk/900-Mineflayer-$v-universal.apk" || exit 1
           ls -l "$RUNNER_TEMP/apk"
       - uses: actions/upload-artifact@v4
         with: { name: apk, path: '${{ runner.temp }}/apk/*.apk' }

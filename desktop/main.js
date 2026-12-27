@@ -47,7 +47,10 @@ function startEngine() {
     toWindow({ ev: 'down' })
     const now = Date.now()
     restarts = restarts.filter(t => now - t < 60000)
-    if (restarts.length >= 3) return dialog.showErrorBox('900 Mineflayer', 'The bot engine keeps stopping. Restart the app; if it happens again, check bot.log in the app data folder.')
+    if (restarts.length >= 3) {
+      if (process.env.MCBOT_SMOKE) return app.exit(1) // nobody is there to close a dialog
+      return dialog.showMessageBox({ type: 'error', title: '900 Mineflayer', message: 'The bot engine keeps stopping. Restart the app; if it happens again, check bot.log in the app data folder.' })
+    }
     restarts.push(now)
     setTimeout(startEngine, 1000)
   })

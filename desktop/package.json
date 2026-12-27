@@ -35,7 +35,7 @@
       "ui/**",
       "build/icon.png",
       "package.json",
-      "!node_modules/minecraft-data/minecraft-data/data/bedrock/**"
+      "!node_modules/minecraft-data/minecraft-data/data/bedrock/[0-9]*/**"
     ],
     "npmRebuild": false,
     "win": {

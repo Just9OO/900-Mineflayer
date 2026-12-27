@@ -5,6 +5,7 @@
 const fs = require('fs')
 const path = require('path')
 const { ROOT } = require('./config')
+const secrets = require('./secrets')
 
 const FILE = path.join(ROOT, 'bot.log')
 const MAX_BYTES = 512 * 1024
@@ -14,7 +15,7 @@ const enabled = process.env.MCBOT_NOLOG !== '1'
 
 function write(level, msg) {
   if (!enabled || failures >= 3) return
-  const text = String(msg).replace(/\x1b\[[0-9;]*m/g, '').replace(/\s*\n\s*/g, ' | ')
+  const text = secrets.scrub(msg).replace(/\x1b\[[0-9;]*m/g, '').replace(/\s*\n\s*/g, ' | ')
   const line = `${new Date().toISOString()} ${level.padEnd(5)} ${text}\n`
   try {
     if (size < 0) size = fs.existsSync(FILE) ? fs.statSync(FILE).size : 0

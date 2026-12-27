@@ -4,6 +4,7 @@
 
 const logfile = require('../logfile')
 const { clean } = require('../names')
+const secrets = require('../secrets')
 
 const BACK = -1
 const CLOSE = -2
@@ -19,12 +20,8 @@ const setEmitter = fn => { emit = fn }
 let seq = 0
 const entries = []
 
-// passwords must never reach the log view, whatever produced the line
-const SECRET = /((?:^|[\s"'>:])[\\/.](?:login|l|register|reg|changepassword|changepw|password)[ \t]+)(?!<)(\S+(?:[ \t]+\S+)?)/gi
-const redact = s => String(s).replace(SECRET, '$1••••')
-
 function add(level, text) {
-  let t = clean(redact(String(text).replace(/\r/g, '').replace(/§./g, '')))
+  let t = clean(secrets.scrub(String(text).replace(/\r/g, '').replace(/§./g, '')))
     .replace(/\x1b(?!\[[0-9;]*m)/g, '')
     .replace(/[\x00-\x08\x0b\x0c\x0e-\x1a\x1c-\x1f\x7f]/g, '')
   if (t.length > 6000) t = t.slice(0, 6000) + '…'
@@ -38,14 +35,14 @@ function add(level, text) {
 const push = (text, stamp) => add(stamp ? 'chat' : 'output', text)
 const sys = (level, fileLevel) => m => {
   add(level, m)
-  logfile.write(fileLevel, redact(m))
+  logfile.write(fileLevel, m)
 }
 const log = {
   info: sys('info', 'INFO'),
   ok: sys('ok', 'INFO'),
   warn: sys('warn', 'WARN'),
   error: sys('error', 'ERROR'),
-  dbg: m => { add('debug', m); logfile.write('DEBUG', redact(m)) },
+  dbg: m => { add('debug', m); logfile.write('DEBUG', m) },
 }
 
 const plain = s => s.replace(/\x1b\[[0-9;]*m/g, '')
@@ -73,6 +70,7 @@ function ask(q, hidden) {
   return question({ ev: 'prompt', q: plain(q), hidden: !!hidden }, '').then(v => {
     ui.prompt = null
     setImmediate(() => hooks.afterPrompt())
+    if (hidden) secrets.add(v)
     return String(v == null ? '' : v)
   })
 }
@@ -100,5 +98,5 @@ module.exports = {
   ui, hooks, log, push, redraw: () => emit({ ev: 'dirty' }), openView, closeView: noop, search, clearLog, ask, choose,
   showPanel: noop, hidePanel: noop, refreshPanel: noop, scrollBy: noop, start: noop, stop: noop,
   BACK, CLOSE, viewH: () => 37, R: '\x1b[0m', tailLines: () => [],
-  setEmitter, answer, pending, entries: () => entries.slice(), redact,
+  setEmitter, answer, pending, entries: () => entries.slice(),
 }

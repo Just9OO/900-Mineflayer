@@ -113,7 +113,9 @@ def engine_bundle(work):
     shutil.copy(ROOT / 'package.json', stage / 'package.json')
     subprocess.run(['npm', 'install', '--omit=dev', '--no-audit', '--no-fund', '--ignore-scripts'], cwd=stage, check=True)
     # Bedrock data is most of minecraft-data and is never loaded: this client is Java Edition only
-    shutil.rmtree(stage / 'node_modules' / 'minecraft-data' / 'minecraft-data' / 'data' / 'bedrock', ignore_errors=True)
+    # bedrock/common stays: minecraft-data reads it as soon as it loads
+    for folder in (stage / 'node_modules' / 'minecraft-data' / 'minecraft-data' / 'data' / 'bedrock').glob('[0-9]*'):
+        shutil.rmtree(folder)
     assets = APP / 'main' / 'assets'
     assets.mkdir(parents=True, exist_ok=True)
     skip = ('.md', '.ts', '.map', '.markdown')

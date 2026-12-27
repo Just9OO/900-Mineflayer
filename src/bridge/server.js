@@ -47,6 +47,7 @@ const config = require('../config')
 const { cfg, save } = config
 const ui = require('../ui')
 const logfile = require('../logfile')
+const secrets = require('../secrets')
 const { S } = require('../state')
 const session = require('../session')
 const commands = require('../commands')
@@ -468,7 +469,10 @@ const hello = () => ({
 
 const METHODS = {
   hello,
-  line: ({ text }) => { run(String(text).slice(0, 500)) },
+  line: ({ text }) => {
+    secrets.learn(text)
+    run(String(text).slice(0, 500))
+  },
   connect,
   stop,
   restart,
@@ -493,6 +497,7 @@ const METHODS = {
   },
   botPassword: ({ password, name, keep }) => {
     if (name && !C.NAME_RE.test(name)) throw new Error('Not a valid account name.')
+    secrets.add(password)
     swarm.setPassword(String(password), name || null, !!keep)
     dirty()
     return safeConfig()
@@ -524,7 +529,7 @@ async function handle(msg) {
     const data = await fn(params || {})
     if (id !== undefined) emit({ ev: 'result', id, ok: true, data: data === undefined ? null : data })
   } catch (e) {
-    const error = ui.redact((e && e.message) || String(e))
+    const error = secrets.scrub((e && e.message) || String(e))
     if (id !== undefined) emit({ ev: 'result', id, ok: false, error })
     else log.warn(error)
   }
@@ -541,7 +546,7 @@ function quit() {
 
 function fatal(what, e) {
   const msg = (e && e.message) || String(e)
-  logfile.write('ERROR', `${what}: ${ui.redact((e && e.stack) || msg)}`)
+  logfile.write('ERROR', `${what}: ${secrets.scrub((e && e.stack) || msg)}`)
   if (allow(`${what}:${msg}`, 5000)) log.error(`${what}: ${msg}`)
 }
 process.on('uncaughtException', e => fatal('Uncaught exception', e))
