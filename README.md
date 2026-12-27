@@ -4,21 +4,45 @@
 
 # 900 Mineflayer
 
-**A terminal client for Minecraft bots, with one account or many, built for Termux.**
+**Run Minecraft bots from a Windows or Android app, with one account or many.**
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.12%20to%2026.1-3B82F6)
-![Node](https://img.shields.io/badge/Node.js-22%2B-22C55E)
 ![mineflayer](https://img.shields.io/badge/mineflayer-4.39%2B-F97316)
-![Platform](https://img.shields.io/badge/Platform-Termux-8B919C)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-8B919C)
+![Android](https://img.shields.io/badge/Android-7.0%2B-22C55E)
 ![Accounts](https://img.shields.io/badge/Accounts-Offline%20mode-DC2626)
 
-[Features](#features) · [Install](#installation) · [Usage](#usage) · [Auto build](#auto-build) · [Troubleshooting](#troubleshooting)
+[**Download**](https://github.com/Just9OO/900-Mineflayer/releases/latest) · [Screenshots](#screenshots) · [Features](#features) · [Install](#installation) · [Usage](#usage) · [Build](docs/BUILD.md)
 
 </div>
 
 ---
 
+## Screenshots
+
+<p align="center"><img src="docs/screenshots/windows-dashboard.png" width="820" alt="Dashboard on Windows"></p>
+
+<p align="center">
+<img src="docs/screenshots/android-dashboard.png" width="250" alt="Dashboard on Android">
+<img src="docs/screenshots/android-console.png" width="250" alt="Console on Android">
+<img src="docs/screenshots/android-control.png" width="250" alt="Controls on Android">
+</p>
+
+| | |
+|---|---|
+| ![Controls and auto build](docs/screenshots/windows-control.png) | ![Logs](docs/screenshots/windows-logs.png) |
+| ![Settings](docs/screenshots/windows-settings.png) | ![Light theme](docs/screenshots/windows-light.png) |
+
+These are captured by the automated build from the packaged apps, connected to a real Minecraft 1.21.4 server.
+
 ## Features
+
+**App**
+- Dashboard with status, ping, uptime, health, current activity, Start / Stop / Restart and a live feed
+- Console with chat, Tab completion and a list of every command
+- Logs page with levels, search, auto-scroll, copy, export and clear
+- Inventory and server menus you can click, player list, scoreboard and nearby mobs
+- Dark and light themes, settings import and export, notifications
 
 **Accounts**
 - Main mode for one account, Bots mode for many on the same server
@@ -26,10 +50,10 @@
 - Bots join one at a time and request very few chunks to save data and memory
 
 **Control**
-- Full screen interface with menus, Tab completion and chat history
+- Hold-to-move pad, look controls, sneak, sprint, attack and use
 - Keyboard driving, follow, come and go to coordinates
 - Inventory, server menus and `/trade` windows
-- Clickable chat messages can be pressed from the terminal
+- Clickable chat messages can be pressed in the app
 
 **Automation**
 - Mob farming with a choice of which mobs to hit (players are never attacked)
@@ -39,17 +63,35 @@
 - Builds `.litematic` schematics with one bot or all of them together
 - Takes materials from chests you choose
 
-## Requirements
-
-| Component | Version |
-|---|---|
-| Node.js | 22 or newer |
-| mineflayer | 4.39.1 or newer (installed by `npm install`) |
-| Minecraft server | Java Edition 1.12 to 26.1, offline mode |
-
 ## Installation
 
-On Termux:
+Download from the [latest release](https://github.com/Just9OO/900-Mineflayer/releases/latest). Nothing else needs to be installed.
+
+### Windows 10 and 11
+
+| File | |
+|---|---|
+| `900-Mineflayer-Setup-3.0.0.exe` | Installer with Start menu shortcut |
+| `900-Mineflayer-Portable-3.0.0.exe` | Runs without installing |
+
+The files are not code-signed, so SmartScreen may warn the first time: choose **More info**, then **Run anyway**.
+
+### Android 7.0 and newer
+
+| File | |
+|---|---|
+| `900-Mineflayer-3.0.0-arm64.apk` | Most phones |
+| `900-Mineflayer-3.0.0-armv7.apk` | Older 32-bit phones |
+| `900-Mineflayer-3.0.0-universal.apk` | Not sure which one you need |
+| `900-Mineflayer-3.0.0-x86_64.apk` | Emulators |
+
+1. Open the downloaded APK and allow installing from that source.
+2. Allow notifications when asked. The notification keeps the bots connected while the app is in the background.
+3. If the phone still closes the app, turn off battery optimisation for it in the system settings.
+
+### Termux terminal client
+
+The original terminal client still works and needs Node.js 22 or newer.
 
 ```bash
 pkg install nodejs git
@@ -59,20 +101,21 @@ npm install
 node bot.js
 ```
 
-To update later:
+The servers must be Java Edition 1.12 to 26.1 in offline mode.
 
-```bash
-cd 900-Mineflayer
-git pull
-npm install
-```
+## Getting started
+
+1. Enter the server address and a username on the Dashboard, then press **Start**.
+2. Type in the Console to chat. A login or register question appears as a dialog, with the password hidden.
+3. For many accounts, open **Bots**, choose **Many bots**, then press **Start** on the Dashboard.
+4. For auto build, open **Control**, import a `.litematic` file and follow the steps below.
 
 ## Usage
 
-Plain text is sent as chat, `/command` goes to the server and `.command` controls the client.
-Press `Tab` on an empty line to open the menu, or type `.help` to see every command.
+The commands work in the app's Console and in the terminal client. Plain text is sent as chat, `/command` goes to the server and `.command` controls the client.
+Type `.help`, or press **Commands** in the app, to see every command.
 
-### Keys
+### Terminal keys
 
 | Key | Action |
 |---|---|
@@ -129,7 +172,7 @@ Press `Tab` on an empty line to open the menu, or type `.help` to see every comm
 > [!NOTE]
 > Auto build is new. Test it with a small schematic before using it for anything important.
 
-1. Put the `.litematic` file in your Download folder or in a `schematics/` folder inside the project.
+1. Import the `.litematic` file on the Control page. In the terminal, put it in Download or `schematics/`.
 2. Load it with `.build load <name>`.
 3. Place it with `.build at <x> <y> <z>` using the Origin shown in Litematica, or `.build here`.
 4. Stand near your supply chests and type `.chest scan`.
@@ -149,37 +192,39 @@ Chest contents, entities and sign text are not copied.
 
 ## Your data
 
-| Path | Contents |
+| Platform | Location |
 |---|---|
-| `config.json` | Settings, saved accounts, supply chests |
-| `bot.log` | Errors and debug information, never chat or passwords |
-| `schematics/` | Your schematic files |
+| Windows | `%APPDATA%\900 Mineflayer` |
+| Android | Private app storage (use **Export** in Settings for a copy) |
+| Terminal | The project folder |
+
+`config.json` holds settings, `bot.log` holds errors and `schematics/` holds your schematic files. Chat is never written to the log file, and passwords are masked wherever text is shown or saved.
 
 > [!WARNING]
-> Saved passwords are stored in plain text in `config.json`. Do not share that file. It is excluded from git.
+> Saved passwords are stored in plain text in `config.json`. Settings exports leave them out unless you ask for them.
 
-## Project layout
+## How it works
 
 ```
-bot.js            entry point
-src/
-├── session.js    Main mode connection
-├── swarm.js      Bots mode
-├── movement.js   movement and anti-AFK
-├── builder.js    auto build (with litematic, placement, nav, chests)
-├── ui.js         terminal interface
-└── ...
+ui/          interface shared by Windows and Android
+desktop/     Electron shell
+android/     Android app (Java) with an embedded Node.js runtime
+src/         bot engine, also used by the terminal client
+└── bridge/  connects the engine to the interface with JSON messages
+bot.js       terminal entry point
 ```
+
+The engine runs in its own process, so a crash there is restarted without closing the window.
 
 ## Troubleshooting
 
 | Problem | Try |
 |---|---|
-| Server keeps pulling you back | `.engine` to switch movement, or `.viewdist normal` |
+| Server keeps pulling you back | Change the movement engine or view distance in Settings |
 | Cannot join | Set the version with `.version`, then `.rejoin` |
 | Bots get kicked while joining | Raise the join gap with `.delay` |
 | Chat is locked on a new server | Run `.bot-check` |
-| Something else | Run `.report` and open an issue with the output |
+| Something else | Run `.report`, export the logs and open an issue |
 
 ## Fair use
 

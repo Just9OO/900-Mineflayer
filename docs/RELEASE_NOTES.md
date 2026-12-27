@@ -10,3 +10,7 @@
 | `900-Mineflayer-3.0.0-universal.apk` | Any of the above, larger download |
 
 The Windows files are not code-signed, so SmartScreen may ask you to confirm (More info, Run anyway).
+
+Android builds are signed with a temporary key unless a release key is configured. If a later version refuses to install, export your settings, uninstall the old app and install the new one. See [BUILD.md](https://github.com/Just9OO/900-Mineflayer/blob/main/docs/BUILD.md).
+
+The terminal client (`node bot.js`) still works as before.

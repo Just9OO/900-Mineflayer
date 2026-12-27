@@ -132,7 +132,7 @@ App.pages.console = {
     var self = this
     var out = h('div', { class: 'term selectable' })
     this.out = stream(out, chatLine, 600)
-    var input = this.input = textInput('Message, /server command or .client command')
+    var input = this.input = textInput(window.innerWidth > 760 ? 'Message, /server command or .client command' : 'Message or command')
     this.history = []
     this.at = 0
     this.suggest = h('div', { class: 'suggest' })
