@@ -6,7 +6,8 @@ const path = require('path')
 const { VERSION_RE, ENGINES, NAME_RE, RETRY_CHOICES, VIEW_CHOICES, CLIENTS, MAX_BOTS, MIN_BOT_DELAY } = require('./constants')
 const { parseAddr, addrStr } = require('./util')
 
-const ROOT = path.resolve(__dirname, '..')
+// where settings, logs and schematics live: next to the code, or the app's data folder
+const ROOT = process.env.MCBOT_DATA ? path.resolve(process.env.MCBOT_DATA) : path.resolve(__dirname, '..')
 const FILE = process.env.MCBOT_CONFIG ? path.resolve(process.env.MCBOT_CONFIG) : path.join(ROOT, 'config.json')
 
 const defaults = () => ({
@@ -150,6 +151,6 @@ function rememberServer(host, port) {
 load()
 
 module.exports = {
-  cfg, warnings, ROOT, FILE, save, remember, rememberServer,
+  cfg, warnings, ROOT, FILE, save, defaults, normalize, remember, rememberServer,
   setErrorHandler: fn => { onError = fn },
 }

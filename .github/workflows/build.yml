@@ -1,0 +1,182 @@
+name: Build apps
+
+on:
+  push:
+    branches: [main, app]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  MC_VERSION: '1.21.4'
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm install --no-audit --no-fund
+      - run: scripts/test-server.sh "$MC_VERSION" "$RUNNER_TEMP/server"
+      - run: node scripts/engine-check.js 127.0.0.1:25565 2>&1 | tee "$RUNNER_TEMP/engine.log"
+        shell: bash
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: report-engine, path: '${{ runner.temp }}/engine.log' }
+
+  android-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: python3 scripts/prepare-android.py
+      - name: Build APKs
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.keystore"
+          fi
+          cd android
+          ./gradlew --no-daemon assembleRelease assembleUniversalDebug assembleX64Debug 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+          mkdir -p "$RUNNER_TEMP/apk" "$RUNNER_TEMP/test"
+          v=3.0.0
+          cp app/build/outputs/apk/universal/release/*.apk "$RUNNER_TEMP/apk/900-Mineflayer-$v-universal.apk"
+          cp app/build/outputs/apk/arm64/release/*.apk "$RUNNER_TEMP/apk/900-Mineflayer-$v-arm64.apk"
+          cp app/build/outputs/apk/arm32/release/*.apk "$RUNNER_TEMP/apk/900-Mineflayer-$v-armv7.apk"
+          cp app/build/outputs/apk/x64/release/*.apk "$RUNNER_TEMP/apk/900-Mineflayer-$v-x86_64.apk"
+          cp app/build/outputs/apk/x64/debug/*.apk "$RUNNER_TEMP/test/debug.apk"
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$RUNNER_TEMP/apk/900-Mineflayer-$v-universal.apk" || exit 1
+          ls -l "$RUNNER_TEMP/apk"
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: '${{ runner.temp }}/apk/*.apk' }
+      - uses: actions/upload-artifact@v4
+        with: { name: apk-test, path: '${{ runner.temp }}/test/debug.apk' }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: report-gradle, path: '${{ runner.temp }}/gradle.log' }
+
+  android-test:
+    needs: android-build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [24, 35]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/download-artifact@v4
+        with: { name: apk-test, path: test }
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: scripts/test-server.sh "$MC_VERSION" "$RUNNER_TEMP/server"
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: ${{ matrix.api == 24 && 'default' || 'google_apis' }}
+          profile: pixel_2
+          disk-size: 4G
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: scripts/android-check.sh test/debug.apk shots
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'report-android-${{ matrix.api }}', path: shots }
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Build installer and portable exe
+        working-directory: desktop
+        shell: bash
+        run: |
+          npm install --no-audit --no-fund
+          npm run dist 2>&1 | tee ../windows-build.log
+          ls -l dist
+      - name: Run the built app against a server
+        shell: bash
+        run: |
+          scripts/test-server.sh "$MC_VERSION" "$RUNNER_TEMP/server"
+          export MCBOT_SMOKE=127.0.0.1:25565 MCBOT_SHOTS="$PWD/shots" MCBOT_USERDATA="$RUNNER_TEMP/userdata"
+          status=0
+          timeout 420 "desktop/dist/win-unpacked/900 Mineflayer.exe" || status=$?
+          cat shots/result.txt || true
+          grep -q '^ok' shots/result.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: 'desktop/dist/*.exe' }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-windows
+          path: |
+            shots
+            windows-build.log
+
+  # keeps screenshots and logs where they can be read, whether or not the run succeeded
+  report:
+    needs: [engine, android-build, android-test, windows]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'report-*', path: results }
+      - name: Push to the ci-results branch
+        env:
+          SUMMARY: ${{ toJSON(needs) }}
+        run: |
+          echo "$SUMMARY" > results/summary.json
+          echo "$GITHUB_SHA" > results/commit.txt
+          cp -r results "$RUNNER_TEMP/results"
+          git config user.name Just900
+          git config user.email 334540545+Just9OO@users.noreply.github.com
+          git checkout --orphan ci-results
+          git rm -rfq .
+          cp -r "$RUNNER_TEMP/results/." .
+          git add -A .
+          git commit -qm "Build results for $GITHUB_SHA"
+          git push -f origin ci-results
+
+  release:
+    needs: [engine, android-build, android-test, windows]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: out }
+      - uses: actions/download-artifact@v4
+        with: { name: windows, path: out }
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd out && sha256sum * > SHA256SUMS.txt)
+          v=v3.0.0
+          if gh release view "$v" >/dev/null 2>&1; then
+            gh release upload "$v" out/* --clobber
+          else
+            gh release create "$v" out/* --target "$GITHUB_SHA" --title "900 Mineflayer 3.0.0" --notes-file docs/RELEASE_NOTES.md
+          fi

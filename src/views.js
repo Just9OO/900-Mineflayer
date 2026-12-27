@@ -71,7 +71,7 @@ function frame(title, body, w, focus = 0, foot = []) {
 }
 
 // shared keys for the two slot views
-function slotView(title, layout, actions, hints) {
+function slotView(title, layout, actions, hints, route = 'items') {
   const pos = { s: 0, i: 0 }
   let note = ''
   let asList = false
@@ -116,6 +116,7 @@ function slotView(title, layout, actions, hints) {
     return { body: body.length ? body : [DIM('No items.')], focus }
   }
   const view = {
+    route,
     hints,
     build(w) {
       const l = current()
@@ -221,6 +222,7 @@ function serverWindow() {
 // read-only views
 function textView(title, rows, hints = [['↑↓', 'scroll'], ['q', 'close']]) {
   openView({
+    route: 'world',
     hints,
     build(w) {
       const b = cur()

@@ -53,6 +53,7 @@ function drive(only) {
   const turn = (yaw, pitch) => each(b => soft(b.look(b.entity.yaw + rad(yaw), Math.max(-1.55, Math.min(1.55, b.entity.pitch + rad(pitch))), true), 500))
 
   const view = {
+    route: 'control',
     hints: [['wasd', 'walk'], ['q e', 'turn'], ['space', 'jump'], ['Esc', 'close']],
     build(w) {
       const list = targets(only)

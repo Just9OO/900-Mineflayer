@@ -1,0 +1,57 @@
+{
+  "name": "900-mineflayer",
+  "productName": "900 Mineflayer",
+  "version": "3.0.0",
+  "description": "Desktop app for managing Mineflayer bots",
+  "author": "Just900",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "prepare-app": "node ../scripts/prepare-desktop.js",
+    "start": "npm run prepare-app && electron .",
+    "dist": "npm run prepare-app && electron-builder --win --x64 --publish never"
+  },
+  "dependencies": {
+    "mineflayer": "^4.39.1",
+    "prismarine-chat": "*",
+    "prismarine-item": "*",
+    "vec3": "*"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.just900.mineflayer",
+    "productName": "900 Mineflayer",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**",
+      "ui/**",
+      "build/icon.png",
+      "package.json",
+      "!node_modules/minecraft-data/minecraft-data/data/bedrock/**"
+    ],
+    "npmRebuild": false,
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "900-Mineflayer-Setup-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "900-Mineflayer-Portable-${version}.exe"
+    }
+  }
+}

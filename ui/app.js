@@ -1,0 +1,170 @@
+'use strict'
+/* Builds the shell, connects to the engine and routes its events to the pages. */
+
+;(function () {
+  var ORDER = ['dashboard', 'console', 'bots', 'control', 'items', 'world', 'logs', 'settings']
+  var PRIMARY = 4 // pages shown directly in the phone's bottom bar; the rest are under "More"
+  var nav = document.getElementById('nav')
+  var pages = document.getElementById('pages')
+  var navButtons = {}
+  var ready = false
+
+  function navButton(id, label, iconName, onclick, cls) {
+    return h('button', { type: 'button', class: 'nav-btn ' + cls, 'data-page': id, onclick: onclick }, icon(iconName), h('span', { text: label }))
+  }
+
+  App.show = function (id) {
+    var page = App.pages[id]
+    if (!page) return
+    var before = App.pages[App.current]
+    if (before.hide && before.shown) before.hide()
+    before.shown = false
+    before.root.classList.remove('on')
+    navButtons[App.current].classList.remove('on')
+    App.current = id
+    page.root.classList.add('on')
+    navButtons[id].classList.add('on')
+    more.classList.toggle('on', ORDER.indexOf(id) >= PRIMARY)
+    document.getElementById('title').textContent = page.title
+    page.shown = true
+    if (ready && page.show) page.show()
+  }
+
+  function moreMenu() {
+    var d
+    d = dialog({
+      title: 'More',
+      body: ORDER.slice(PRIMARY).map(function (id) {
+        return h('div', { class: 'item-row' }, button(App.pages[id].title, function () { d.close(); App.show(id) }, 'grow', id))
+      }),
+      actions: [['Close', '']]
+    })
+  }
+
+  ORDER.forEach(function (id, i) {
+    var page = App.pages[id]
+    page.root = h('div', { class: 'page' + (page.fill ? ' fill' : '') })
+    pages.appendChild(page.root)
+    page.build(page.root)
+    navButtons[id] = navButton(id, page.title, id, function () { App.show(id) }, i >= PRIMARY ? 'extra' : '')
+    nav.appendChild(navButtons[id])
+  })
+  var more = navButton('more', 'More', 'more', moreMenu, 'nav-more')
+  nav.appendChild(more)
+
+  // ---------- theme ----------
+  var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null
+  function applyTheme() {
+    var want = (App.config && App.config.app && App.config.app.theme) || 'dark'
+    if (want === 'system') want = media && media.matches ? 'light' : 'dark'
+    document.documentElement.setAttribute('data-theme', want)
+    Host.appSetting('theme', want)
+  }
+  if (media && media.addListener) media.addListener(applyTheme)
+
+  // ---------- engine events ----------
+  function eachPage(fn) { ORDER.forEach(function (id) { fn(App.pages[id]) }) }
+  function paintState(s) {
+    var pill = document.getElementById('pill')
+    pill.className = 'pill ' + s.conn.state
+    var label = { online: 'Online', joining: 'Connecting', reconnecting: 'Reconnecting', offline: 'Offline' }[s.conn.state]
+    pill.lastChild.textContent = s.conn.count ? label + ' · ' + s.conn.count : label
+    eachPage(function (p) { if (p.update) p.update(s) })
+  }
+
+  on('config', function () {
+    applyTheme()
+    eachPage(function (p) { if (p.config) p.config() })
+    if (App.state) paintState(App.state)
+  })
+  on('state', function (m) {
+    var clientChanged = App.config && App.config.client !== m.data.client
+    App.state = m.data
+    if (clientChanged) refreshConfig()
+    paintState(m.data)
+  })
+  on('log', function (m) {
+    App.logs.push(m.entry)
+    if (App.logs.length > 1200) App.logs.splice(0, 200)
+    eachPage(function (p) { if (p.log) p.log(m.entry) })
+  })
+  on('cleared', function () {
+    App.logs = []
+    eachPage(function (p) { if (p.reset) p.reset() })
+  })
+  on('nav', function (m) {
+    if (m.route === 'items' && m.reason === 'window' && App.current !== 'console') toast('A server window opened — see Items')
+    else App.show(m.route)
+  })
+  on('notify', function (m) { toast(m.body) })
+
+  function answer(id, value) { act('answer', { id: id, value: value }) }
+  function prompt(m) {
+    if (/\[y\/N\]/i.test(m.q)) {
+      return dialog({
+        id: 'ask' + m.id, title: m.q.replace(/\s*\[y\/N\]/i, ''), body: null,
+        cancel: function () { answer(m.id, 'n') },
+        actions: [['No', '', function () { answer(m.id, 'n') }], ['Yes', 'primary', function () { answer(m.id, 'y') }]]
+      })
+    }
+    var input = textInput('', m.hidden ? 'password' : 'text')
+    var send = function () { answer(m.id, input.value) }
+    var d = dialog({
+      id: 'ask' + m.id, title: m.q.replace(/:$/, ''), body: input,
+      cancel: function () { answer(m.id, '') },
+      actions: [['Cancel', '', function () { answer(m.id, '') }], ['OK', 'primary', send]]
+    })
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { d.close(); send() } })
+  }
+  function choose(m) {
+    var d
+    d = dialog({
+      id: 'choose' + m.id,
+      title: m.title,
+      cancel: function () { answer(m.id, -1) },
+      body: m.items.filter(function (it) { return !it.sep }).map(function (it) {
+        return h('div', { class: 'item-row' }, button(it.label + (it.value ? '  ·  ' + it.value : ''), function () { d.close(); answer(m.id, it.index) }, 'grow' + (it.value === 'ON' ? ' on' : '')))
+      }),
+      actions: [['Cancel', '', function () { answer(m.id, -1) }]]
+    })
+  }
+  on('prompt', prompt)
+  on('choose', choose)
+
+  function refreshConfig() {
+    call('config').then(function (c) { App.config = c; fire('config') }, function () {})
+  }
+
+  // everything the engine already knows, after a start or after the app came back to the foreground
+  function hello() {
+    call('hello').then(function (info) {
+      ready = true
+      App.info = info
+      App.config = info.config
+      App.versions = info.versions
+      App.logs = info.logs
+      App.state = info.state
+      eachPage(function (p) { if (p.reset) p.reset() })
+      fire('config')
+      info.pending.forEach(function (m) { (m.ev === 'prompt' ? prompt : choose)(m) })
+      var page = App.pages[App.current]
+      if (page.show && !page.hide) page.show()
+    }, function (e) { toast(e.message, 'error') })
+  }
+  on('ready', hello)
+  on('down', function () {
+    ready = false
+    dialogs = []
+    showDialog()
+    toast('The bot engine stopped. Restarting it…', 'error')
+  })
+  window.__resume = function () { Host.send({ method: 'active', params: { active: true } }); hello() }
+
+  // settings changed by typed commands show up too
+  setInterval(function () { if (ready && !document.hidden && (App.current === 'settings' || App.current === 'bots')) refreshConfig() }, 2500)
+
+  navButtons.dashboard.classList.add('on')
+  App.pages.dashboard.root.classList.add('on')
+  App.pages.dashboard.shown = true
+  hello()
+})()

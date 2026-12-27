@@ -4,3 +4,15 @@ bot.log*
 schematics/
 *.litematic
 *.zip
+
+# apps
+desktop/node_modules/
+desktop/dist/
+desktop/src/
+desktop/ui/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/*/jniLibs/
+android/app/src/*/assets/
+*.keystore

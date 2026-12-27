@@ -1,0 +1,61 @@
+plugins {
+    id 'com.android.application'
+}
+
+// A private release key can be supplied through the environment (see docs/BUILD.md).
+def keystore = System.getenv('ANDROID_KEYSTORE_FILE')
+
+android {
+    namespace 'com.just900.mineflayer'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.just900.mineflayer'
+        minSdk 24
+        targetSdk 35
+        versionCode 300
+        versionName '3.0.0'
+    }
+
+    signingConfigs {
+        release {
+            if (keystore) {
+                storeFile file(keystore)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig keystore ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    // One APK per processor type, plus a universal one. scripts/prepare-android.py fills these folders.
+    flavorDimensions 'abi'
+    productFlavors {
+        arm64 { dimension 'abi' }
+        arm32 { dimension 'abi' }
+        x64 { dimension 'abi' }
+        universal { dimension 'abi' }
+    }
+    sourceSets {
+        universal {
+            jniLibs.srcDirs = ['src/arm64/jniLibs', 'src/arm32/jniLibs', 'src/x64/jniLibs']
+            assets.srcDirs = ['src/arm64/assets', 'src/arm32/assets', 'src/x64/assets']
+        }
+    }
+
+    // Node is started as a program, so it has to be unpacked to the native library folder on install.
+    packaging {
+        jniLibs {
+            useLegacyPackaging true
+            keepDebugSymbols += '**/libnode.so'
+        }
+    }
+    lint { abortOnError false }
+}

@@ -60,6 +60,7 @@ function detailOf(r) {
 function dashboard() {
   let index = 0
   openView({
+    route: 'bots',
     hints: [['↑↓', 'pick'], ['Enter', 'watch'], ['r', 'rejoin'], ['x', 'leave'], ['i', 'inv'], ['g', 'gui'], ['q', 'close']],
     build(w) {
       const list = swarm.all()

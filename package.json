@@ -1,7 +1,7 @@
 {
   "name": "900-mineflayer",
-  "version": "2.2.0",
-  "description": "900 Mineflayer: full-screen terminal client for offline-mode Minecraft accounts, built on mineflayer",
+  "version": "3.0.0",
+  "description": "900 Mineflayer: manage Mineflayer bots from a Windows app, an Android app or the terminal",
   "main": "bot.js",
   "private": true,
   "license": "UNLICENSED",
