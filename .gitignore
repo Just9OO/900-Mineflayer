@@ -16,3 +16,4 @@ android/app/build/
 android/app/src/*/jniLibs/
 android/app/src/*/assets/
 *.keystore
+/src/oauth-keys.js

@@ -618,6 +618,9 @@ App.pages.settings = {
     f.hit.addEventListener('change', function () { set('hitMs', parseInt(f.hit.value, 10) || 0) })
     f.withPasswords = toggle('Include passwords in the export', 'Saved as plain text — keep that file private', function () {})
     f.about = h('p', { class: 'muted selectable' })
+    f.account = h('div')
+    f.updates = h('div')
+    on('update-available', function (m) { App.update = { version: m.version, notes: m.notes }; self.renderUpdates() })
 
     add(root, h('div', { class: 'cols' },
       h('div', { class: 'col' },
@@ -643,6 +646,9 @@ App.pages.settings = {
           area('notify', 'Watch words (one per line)', 'key'),
           area('ignore', 'Hide chat containing', 'advertisement'),
           field('Milliseconds between farm hits (0 = by weapon)', f.hit)),
+        card('Account', f.account,
+          h('p', { class: 'muted', style: 'margin-top:10px', text: 'Signing in keeps your servers, bots and settings the same across Windows and Android.' })),
+        card('Updates', f.updates),
         card('Data',
           f.withPasswords,
           h('div', { class: 'row wrap', style: 'margin-top:10px' },
@@ -667,5 +673,41 @@ App.pages.settings = {
     f.notify.set(app.notifications !== false)
     f.extra.set(App.platform === 'android' ? app.wakeLock !== false : app.tray === true)
     f.about.textContent = '900 Mineflayer ' + (App.info.version || '') + ' · Node ' + (App.info.node || '') + ' · offline-mode (cracked) accounts'
+    this.renderAccount()
+    this.renderUpdates()
+  },
+  renderAccount: function () {
+    var a = App.info.account || { signedIn: false }
+    fill(this.f.account, a.signedIn
+      ? [h('p', { text: 'Signed in as ' + a.email }),
+        h('div', { class: 'row wrap', style: 'margin-top:10px' },
+          button('Sync now', function () { act('cloudSync', {}, 'Synced').then(function (r) { if (r) { App.info.account = r; App.config = r.config; fire('config') } }) }),
+          button('Sign out', function () { act('cloudSignOut', {}).then(function (r) { App.info.account = r; fire('config') }) }, 'danger'))]
+      : button('Sign in with Google', function () {
+        act('cloudSignIn', {}).then(function (r) {
+          if (!r) return
+          App.info.account = r
+          App.config = r.config
+          fire('config')
+          toast('Signed in as ' + r.email)
+        })
+        toast('Continue in the browser that just opened')
+      }))
+  },
+  renderUpdates: function () {
+    var u = App.update
+    fill(this.f.updates, u
+      ? [h('p', { text: 'Version ' + u.version + ' is available.' }),
+        h('div', { style: 'margin-top:10px' }, button('Download and install', function () {
+          act('updateInstall', {}, 'Downloading the update…')
+        }))]
+      : [h('p', { class: 'muted', text: '900 Mineflayer ' + (App.info.version || '') + ' — up to date.' }),
+        App.platform === 'android' ? h('div', { style: 'margin-top:10px' }, button('Check for updates', function () {
+          act('updateCheck', {}).then(function (r) {
+            if (r && r.available) { App.update = { version: r.version, notes: r.notes }; App.pages.settings.renderUpdates() }
+            else toast('You already have the latest version')
+          })
+        })) : h('p', { class: 'muted', text: 'Windows installs updates automatically.' })]
+    )
   }
 }

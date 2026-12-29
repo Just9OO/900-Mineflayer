@@ -106,12 +106,21 @@ def node_runtime(flavor, abi, arch, work):
     print(f'{abi}: libraries {", ".join(sorted(libs))}')
 
 
+def obfuscate(path, target):
+    # a CI-only build step (see build.yml); without the package installed the app still works, just as plain code
+    try:
+        subprocess.run(['node', str(ROOT / 'scripts' / 'obfuscate.js'), str(path), target], cwd=ROOT, check=True)
+    except subprocess.CalledProcessError:
+        print(f'javascript-obfuscator is not installed, leaving {path} as plain code')
+
+
 def engine_bundle(work):
     stage = work / 'engine'
     stage.mkdir()
     shutil.copytree(ROOT / 'src', stage / 'src')
     shutil.copy(ROOT / 'package.json', stage / 'package.json')
     subprocess.run(['npm', 'install', '--omit=dev', '--no-audit', '--no-fund', '--ignore-scripts'], cwd=stage, check=True)
+    obfuscate(stage / 'src', 'node')
     # Bedrock data is most of minecraft-data and is never loaded: this client is Java Edition only
     # bedrock/common stays: minecraft-data reads it as soon as it loads
     for folder in (stage / 'node_modules' / 'minecraft-data' / 'minecraft-data' / 'data' / 'bedrock').glob('[0-9]*'):
@@ -125,6 +134,7 @@ def engine_bundle(work):
                 out.write(path, path.relative_to(stage).as_posix())
     shutil.rmtree(assets / 'ui', ignore_errors=True)
     shutil.copytree(ROOT / 'ui', assets / 'ui')
+    obfuscate(assets / 'ui', 'browser')
 
 
 def main():

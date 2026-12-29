@@ -93,6 +93,7 @@ final class Engine {
             builder.environment().put("MCBOT_APP", "1");
             builder.environment().put("MCBOT_DATA", data.getAbsolutePath());
             builder.environment().put("MCBOT_DNS", String.join(",", dnsServers()));
+            builder.environment().put("MCBOT_PLATFORM", "android");
             Process started = builder.start();
             process = started;
             input = started.getOutputStream();
