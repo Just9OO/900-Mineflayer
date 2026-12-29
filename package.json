@@ -1,6 +1,6 @@
 {
   "name": "900-mineflayer",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "900 Mineflayer: manage Mineflayer bots from a Windows app, an Android app or the terminal",
   "main": "bot.js",
   "private": true,

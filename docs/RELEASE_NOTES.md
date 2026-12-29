@@ -1,13 +1,15 @@
 900 Mineflayer is now an app for Windows and Android.
 
+Version 3.1.0 adds Google sign-in with cross-device settings sync, and automatic updates for both apps.
+
 | Download | For |
 |---|---|
-| `900-Mineflayer-Setup-3.0.0.exe` | Windows 10 and 11, installer |
-| `900-Mineflayer-Portable-3.0.0.exe` | Windows 10 and 11, no installation |
-| `900-Mineflayer-3.0.0-arm64.apk` | Most Android phones (Android 7.0+) |
-| `900-Mineflayer-3.0.0-armv7.apk` | Older 32-bit phones (Android 7.0+) |
-| `900-Mineflayer-3.0.0-x86_64.apk` | Emulators and x86 devices |
-| `900-Mineflayer-3.0.0-universal.apk` | Any of the above, larger download |
+| `900-Mineflayer-Setup-3.1.0.exe` | Windows 10 and 11, installer |
+| `900-Mineflayer-Portable-3.1.0.exe` | Windows 10 and 11, no installation |
+| `900-Mineflayer-3.1.0-arm64.apk` | Most Android phones (Android 7.0+) |
+| `900-Mineflayer-3.1.0-armv7.apk` | Older 32-bit phones (Android 7.0+) |
+| `900-Mineflayer-3.1.0-x86_64.apk` | Emulators and x86 devices |
+| `900-Mineflayer-3.1.0-universal.apk` | Any of the above, larger download |
 
 The Windows files are not code-signed, so SmartScreen may ask you to confirm (More info, Run anyway).
 

@@ -58,7 +58,7 @@ jobs:
           cd android
           ./gradlew --no-daemon assembleRelease assembleUniversalDebug assembleX64Debug 2>&1 | tee "$RUNNER_TEMP/gradle.log"
           mkdir -p "$RUNNER_TEMP/apk" "$RUNNER_TEMP/test"
-          v=3.0.0
+          v=$(node -p "require('../package.json').version")
           cp app/build/outputs/apk/universal/release/*.apk "$RUNNER_TEMP/apk/900-Mineflayer-$v-universal.apk"
           cp app/build/outputs/apk/arm64/release/*.apk "$RUNNER_TEMP/apk/900-Mineflayer-$v-arm64.apk"
           cp app/build/outputs/apk/arm32/release/*.apk "$RUNNER_TEMP/apk/900-Mineflayer-$v-armv7.apk"
@@ -194,9 +194,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd out && sha256sum * > SHA256SUMS.txt)
-          v=v3.0.0
+          ver=$(node -p "require('./package.json').version")
+          v="v$ver"
           if gh release view "$v" >/dev/null 2>&1; then
             gh release upload "$v" out/* --clobber
           else
-            gh release create "$v" out/* --target "$GITHUB_SHA" --title "900 Mineflayer 3.0.0" --notes-file docs/RELEASE_NOTES.md
+            gh release create "$v" out/* --target "$GITHUB_SHA" --title "900 Mineflayer $ver" --notes-file docs/RELEASE_NOTES.md
           fi
