@@ -9,6 +9,7 @@
 process.env.MCBOT_APP = '1'
 
 const parentPort = process.parentPort || null // set inside an Electron utility process
+const PLATFORM = process.env.MCBOT_PLATFORM || ''
 const rawWrite = process.stdout.write.bind(process.stdout)
 let active = true // false while the app is in the background: state and log events are not sent
 let bellHandler = () => {}
@@ -61,6 +62,8 @@ const actions = require('../actions')
 const gui = require('../gui')
 const names = require('../names')
 const links = require('../links')
+const cloud = require('../cloud')
+const update = require('../update')
 const { targets, one } = require('../targets')
 const { safeAhead } = require('../movement')
 const { makeCompleter } = require('../complete')
@@ -397,6 +400,7 @@ function setSetting({ key, value }) {
 
 function exportConfig({ passwords }) {
   const c = JSON.parse(JSON.stringify(cfg))
+  delete c.account
   if (!passwords) {
     delete c.passwords
     delete c.bots.password
@@ -422,6 +426,7 @@ function importConfig({ json }) {
   if (!data || typeof data !== 'object' || Array.isArray(data) || !('username' in data || 'bots' in data || 'servers' in data)) throw new Error('That file is not a 900 Mineflayer configuration.')
   // a file without passwords keeps the ones saved here
   if (!data.passwords) data.passwords = cfg.passwords
+  data.account = cfg.account // never replaced by an imported file
   data.bots = { ...data.bots }
   if (data.bots.password === undefined) data.bots.password = cfg.bots.password
   if (!data.bots.passwords) data.bots.passwords = cfg.bots.passwords
@@ -432,7 +437,7 @@ function importConfig({ json }) {
 
 function resetConfig() {
   swarm.forgetPasswords()
-  const out = replaceConfig({})
+  const out = replaceConfig({ account: cfg.account }) // Reset settings does not sign you out
   log.ok('Settings reset to defaults.')
   return out
 }
@@ -451,6 +456,19 @@ function schematics() {
   try { return fs.readdirSync(path.join(config.ROOT, 'schematics')).filter(f => f.toLowerCase().endsWith('.litematic')) } catch { return [] }
 }
 
+let pendingUpdate = null
+
+async function updateCheck() {
+  pendingUpdate = await update.check()
+  return pendingUpdate ? { available: true, version: pendingUpdate.version, notes: pendingUpdate.notes } : { available: false, version: C.VERSION }
+}
+
+async function updateInstall() {
+  if (!pendingUpdate) throw new Error('No update has been found yet.')
+  const file = await pendingUpdate.download()
+  emit({ ev: 'update-ready', version: pendingUpdate.version, path: file })
+}
+
 function clearLogFiles() {
   for (const f of [logfile.FILE, logfile.FILE + '.1']) fs.rmSync(f, { force: true })
   ui.clearLog()
@@ -458,6 +476,8 @@ function clearLogFiles() {
 
 const hello = () => ({
   version: C.VERSION,
+  platform: PLATFORM || 'desktop',
+  account: cloud.status(),
   node: process.versions.node,
   config: safeConfig(),
   state: state(),
@@ -519,6 +539,20 @@ const METHODS = {
     if (!bots() && !S.stopped && !S.bot && S.timer) session.rejoin()
   },
   shutdown: () => quit(),
+  cloudSignIn: () => cloud.signIn(url => emit({ ev: 'open', url })).then(() => { dirty(); return { ...cloud.status(), config: safeConfig() } }),
+  cloudSignOut: () => { cloud.signOut(); dirty(); return cloud.status() },
+  cloudSync: () => cloud.sync().then(() => { dirty(); return { ...cloud.status(), config: safeConfig() } }),
+  cloudStatus: cloud.status,
+  updateCheck,
+  updateInstall,
+}
+
+config.setSaveHandler(() => cloud.markDirty())
+
+if (PLATFORM === 'android') {
+  setInterval(() => {
+    updateCheck().then(r => { if (r.available) emit({ ev: 'update-available', version: r.version, notes: r.notes }) }).catch(() => {})
+  }, 6 * 60 * 60 * 1000)
 }
 
 async function handle(msg) {

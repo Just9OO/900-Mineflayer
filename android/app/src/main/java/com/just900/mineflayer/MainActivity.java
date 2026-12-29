@@ -32,6 +32,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -144,6 +145,19 @@ public class MainActivity extends Activity implements Engine.Listener {
     // engine messages are delivered in small batches so a busy chat does not stall the interface
     @Override
     public void onMessage(String json, JSONObject msg) {
+        String ev = msg.optString("ev");
+        if ("open".equals(ev)) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(msg.optString("url"))));
+            } catch (android.content.ActivityNotFoundException e) {
+                message("No browser is installed to sign in with.");
+            }
+            return;
+        }
+        if ("update-ready".equals(ev)) {
+            installUpdate(new File(msg.optString("path")));
+            return;
+        }
         synchronized (queue) {
             boolean first = queue.length() == 0;
             queue.append("window.__engine(").append(safe(json)).append(");");
@@ -276,6 +290,27 @@ public class MainActivity extends Activity implements Engine.Listener {
                 message("Could not read that file");
             }
         }
+    }
+
+    private void installUpdate(File file) {
+        if (!file.isFile()) return;
+        main.post(() -> {
+            if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+                try {
+                    startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+                } catch (android.content.ActivityNotFoundException ignored) { /* ask again next time */ }
+                message("Allow installing updates, then try again.");
+                return;
+            }
+            Intent intent = new Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(UpdateProvider.uriFor(file), "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            try {
+                startActivity(intent);
+            } catch (android.content.ActivityNotFoundException e) {
+                message("This phone has no package installer.");
+            }
+        });
     }
 
     private String fileName(Uri uri) {

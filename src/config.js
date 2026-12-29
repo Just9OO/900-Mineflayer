@@ -39,6 +39,7 @@ const defaults = () => ({
   client: 'main', // 'main' (one account) | 'bots' (many)
   bots: { prefix: 'Bot', names: [], count: 5, delay: 6, password: '', passwords: {}, onJoin: [], afk: false },
   passwords: {}, // "name@host" (or "*") -> password, plain text, only if you choose to save
+  account: null, // { uid, email, refreshToken } once signed in to sync settings; null otherwise
 })
 
 const cfg = defaults()
@@ -46,6 +47,7 @@ const warnings = [] // load problems, shown in the log once the UI is up
 let onError = () => {}
 
 function normalize() {
+  if (!(cfg.account && typeof cfg.account.uid === 'string' && typeof cfg.account.refreshToken === 'string')) cfg.account = null
   const list = v => (Array.isArray(v) ? v : [])
   const flag = (k, d) => { if (typeof cfg[k] !== 'boolean') cfg[k] = d }
   if (!NAME_RE.test(cfg.username)) cfg.username = defaults().username
@@ -122,6 +124,7 @@ function load() {
 }
 
 let failedOnce = false
+let onSaved = () => {}
 function save() {
   const tmp = FILE + '.tmp'
   try {
@@ -129,6 +132,7 @@ function save() {
     fs.renameSync(tmp, FILE)
     try { fs.chmodSync(FILE, 0o600) } catch { /* not supported on this platform */ }
     failedOnce = false
+    onSaved()
   } catch (e) {
     if (!failedOnce) onError(`Could not save settings: ${e.message}`)
     failedOnce = true
@@ -153,4 +157,5 @@ load()
 module.exports = {
   cfg, warnings, ROOT, FILE, save, defaults, normalize, remember, rememberServer,
   setErrorHandler: fn => { onError = fn },
+  setSaveHandler: fn => { onSaved = fn },
 }

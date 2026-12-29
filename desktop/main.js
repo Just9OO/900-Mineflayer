@@ -2,6 +2,7 @@
 // Electron shell: one window, plus the bot engine in its own utility process.
 
 const { app, BrowserWindow, Menu, Tray, Notification, ipcMain, dialog, clipboard, utilityProcess, nativeTheme, nativeImage, shell } = require('electron')
+const { autoUpdater } = require('electron-updater')
 const fs = require('fs')
 const path = require('path')
 
@@ -29,7 +30,7 @@ function startEngine() {
   const data = app.getPath('userData')
   fs.mkdirSync(data, { recursive: true })
   engine = utilityProcess.fork(path.join(__dirname, 'src', 'bridge', 'server.js'), [], {
-    env: { ...process.env, MCBOT_APP: '1', MCBOT_DATA: data },
+    env: { ...process.env, MCBOT_APP: '1', MCBOT_DATA: data, MCBOT_PLATFORM: 'windows' },
     stdio: 'pipe',
     serviceName: '900 Mineflayer engine',
   })
@@ -38,6 +39,7 @@ function startEngine() {
   engine.on('message', msg => {
     if (msg.ev === 'notify') notify(msg.title, msg.body)
     if (msg.ev === 'status' && msg.dropped) notify('900 Mineflayer', `Lost connection to ${msg.host}`)
+    if (msg.ev === 'open') return shell.openExternal(msg.url) // a sign-in page; never opened inside the app's own window
     toWindow(msg)
   })
   engine.on('exit', code => {
@@ -170,6 +172,13 @@ async function smoke(address) {
   }
 }
 
+autoUpdater.autoDownload = true
+autoUpdater.autoInstallOnAppQuit = true
+autoUpdater.on('update-downloaded', () => {
+  notify('900 Mineflayer', 'An update was downloaded. It will be installed next time the app closes.')
+})
+autoUpdater.on('error', () => {}) // offline, or no release published yet: fine, just keep running this version
+
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
   app.on('second-instance', showWindow)
@@ -178,6 +187,10 @@ else {
     startEngine()
     createWindow()
     if (process.env.MCBOT_SMOKE) smoke(process.env.MCBOT_SMOKE)
+    else {
+      autoUpdater.checkForUpdates().catch(() => {})
+      setInterval(() => autoUpdater.checkForUpdates().catch(() => {}), 6 * 60 * 60 * 1000)
+    }
   })
 }
 app.on('before-quit', () => {

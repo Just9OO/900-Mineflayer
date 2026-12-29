@@ -15,7 +15,8 @@
     "mineflayer": "^4.39.1",
     "prismarine-chat": "*",
     "prismarine-item": "*",
-    "vec3": "*"
+    "vec3": "*",
+    "electron-updater": "^6.3.9"
   },
   "devDependencies": {
     "electron": "^39.0.0",
@@ -52,6 +53,13 @@
     },
     "portable": {
       "artifactName": "900-Mineflayer-Portable-${version}.exe"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Just9OO",
+        "repo": "900-Mineflayer"
+      }
+    ]
   }
 }

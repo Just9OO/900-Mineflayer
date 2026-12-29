@@ -44,6 +44,17 @@ Then add these repository secrets under **Settings, Secrets and variables, Actio
 
 Keep the keystore file somewhere safe and never commit it.
 
+### Google sign-in
+
+Without these two secrets the apps still build, just without "Sign in with Google" in Settings (the button errors out).
+
+| Secret | Value |
+|---|---|
+| `OAUTH_CLIENT_ID` | The "Desktop app" OAuth client's Client ID, from Google Cloud Console → APIs & Services → Credentials |
+| `OAUTH_CLIENT_SECRET` | That same client's Client secret |
+
+`scripts/write-oauth-keys.js` writes these into `src/oauth-keys.js` at build time, which is in `.gitignore` and must never be committed — treat these two values like the keystore password above.
+
 ## Checks
 
 | Script | What it does |
