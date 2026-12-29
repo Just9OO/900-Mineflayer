@@ -37,15 +37,15 @@ footer a{color:var(--muted);margin:0 8px}
 <div class="cards">
 <section class="card" id="windows">
 <h2>Windows 10 / 11</h2>
-<a class="btn main" href="https://github.com/Just9OO/900-Mineflayer/releases/download/v3.0.0/900-Mineflayer-Setup-3.0.0.exe">Download installer</a>
-<a class="btn " href="https://github.com/Just9OO/900-Mineflayer/releases/download/v3.0.0/900-Mineflayer-Portable-3.0.0.exe">Portable version</a>
+<a class="btn main" id="dl-setup" href="https://github.com/Just9OO/900-Mineflayer/releases/latest">Download installer</a>
+<a class="btn " id="dl-portable" href="https://github.com/Just9OO/900-Mineflayer/releases/latest">Portable version</a>
 <p>If Windows warns you, choose More info, then Run anyway.</p>
 </section>
 <section class="card" id="android">
 <h2>Android 7.0+</h2>
-<a class="btn main" href="https://github.com/Just9OO/900-Mineflayer/releases/download/v3.0.0/900-Mineflayer-3.0.0-arm64.apk">Download APK</a>
-<a class="btn " href="https://github.com/Just9OO/900-Mineflayer/releases/download/v3.0.0/900-Mineflayer-3.0.0-armv7.apk">Older 32-bit phones</a>
-<a class="btn " href="https://github.com/Just9OO/900-Mineflayer/releases/download/v3.0.0/900-Mineflayer-3.0.0-universal.apk">Not sure? Universal (larger)</a>
+<a class="btn main" id="dl-arm64" href="https://github.com/Just9OO/900-Mineflayer/releases/latest">Download APK</a>
+<a class="btn " id="dl-armv7" href="https://github.com/Just9OO/900-Mineflayer/releases/latest">Older 32-bit phones</a>
+<a class="btn " id="dl-universal" href="https://github.com/Just9OO/900-Mineflayer/releases/latest">Not sure? Universal (larger)</a>
 <p>Open the file and allow installing from your browser.</p>
 </section>
 </div>
@@ -58,6 +58,19 @@ footer a{color:var(--muted);margin:0 8px}
 <script>
 var ua = navigator.userAgent, id = /Android/i.test(ua) ? 'android' : /Windows/i.test(ua) ? 'windows' : ''
 if (id) document.getElementById(id).className += ' mine'
+
+// Resolve the actual download links from the newest GitHub release instead of hardcoding a version:
+// asset filenames always include the version number, so this page would otherwise need an edit on
+// every release. Falls back to the releases page itself if the API call fails (e.g. rate-limited).
+fetch('https://api.github.com/repos/Just9OO/900-Mineflayer/releases/latest').then(function (r) { return r.json() }).then(function (rel) {
+  var assets = rel.assets || []
+  var pick = function (suffix) {
+    for (var i = 0; i < assets.length; i++) if (assets[i].name.indexOf(suffix) !== -1) return assets[i].browser_download_url
+    return null
+  }
+  var links = { 'dl-setup': pick('Setup-'), 'dl-portable': pick('Portable-'), 'dl-arm64': pick('-arm64.apk'), 'dl-armv7': pick('-armv7.apk'), 'dl-universal': pick('-universal.apk') }
+  for (var elId in links) if (links[elId]) document.getElementById(elId).href = links[elId]
+}).catch(function () {})
 </script>
 </body>
 </html>
