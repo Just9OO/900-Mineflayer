@@ -134,7 +134,8 @@ def engine_bundle(work):
                 out.write(path, path.relative_to(stage).as_posix())
     shutil.rmtree(assets / 'ui', ignore_errors=True)
     shutil.copytree(ROOT / 'ui', assets / 'ui')
-    obfuscate(assets / 'ui', 'browser')
+    # not obfuscated: these files share plain top-level functions across <script> tags (core.js, pages.js,
+    # app.js all rely on each other's globals), and obfuscating each independently hides them from the rest
 
 
 def main():

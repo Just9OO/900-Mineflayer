@@ -15,6 +15,10 @@ for (const dir of ['src', 'ui']) {
   const to = path.join(root, 'desktop', dir)
   fs.rmSync(to, { recursive: true, force: true })
   fs.cpSync(path.join(root, dir), to, { recursive: true })
-  if (canObfuscate) execFileSync('node', [path.join(__dirname, 'obfuscate.js'), to, dir === 'src' ? 'node' : 'browser'], { stdio: 'inherit' })
+  // ui/ is not obfuscated: core.js, pages.js and app.js load as separate sibling <script> tags and share
+  // plain top-level functions (App, h, fire, act, ...) across files; obfuscating each file independently
+  // hides those names from one another and breaks the UI at runtime. Only the Node-side engine (src/),
+  // which uses explicit require()/module.exports instead of implicit script globals, is obfuscated.
+  if (canObfuscate && dir === 'src') execFileSync('node', [path.join(__dirname, 'obfuscate.js'), to, 'node'], { stdio: 'inherit' })
 }
-console.log('desktop/src and desktop/ui are up to date' + (canObfuscate ? ' (obfuscated)' : ''))
+console.log('desktop/src and desktop/ui are up to date' + (canObfuscate ? ' (src obfuscated)' : ''))

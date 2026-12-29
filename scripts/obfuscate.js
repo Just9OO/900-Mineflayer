@@ -25,7 +25,12 @@ const options = {
   stringArray: true,
   stringArrayEncoding: ['base64'],
   stringArrayThreshold: 0.75,
-  selfDefending: node,
+  // selfDefending is deliberately left off: it ties the obfuscated code to its exact source layout and is
+  // known to misbehave (silently exiting instead of running) once that code is moved to a different path or
+  // run through something other than a plain `node file.js` invocation — both of which happen here (the
+  // engine runs via Electron's utilityProcess.fork and from inside an Android-bundled Node runtime, and the
+  // Android build re-zips the staged copy into engine.zip before it ever runs).
+  selfDefending: false,
 }
 
 let count = 0
