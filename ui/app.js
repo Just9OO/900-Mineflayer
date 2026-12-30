@@ -6,8 +6,35 @@
   var PRIMARY = 4 // pages shown directly in the phone's bottom bar; the rest are under "More"
   var nav = document.getElementById('nav')
   var pages = document.getElementById('pages')
+  var gate = document.getElementById('gate')
   var navButtons = {}
   var ready = false
+
+  // A signed-in Google account is required before the app can be used, so settings (and the servers,
+  // bots and passwords tied to them) always follow the person to their other device. This overlay sits
+  // on top of everything else until App.info.account.signedIn is true, and is rebuilt after every sign
+  // in/out so it reflects the current state even if the person signs out from the Settings page.
+  function signInNow() {
+    toast('Continue in the browser that just opened')
+    act('cloudSignIn', {}).then(function (r) {
+      if (!r) return
+      App.info.account = r
+      App.config = r.config
+      fire('config')
+      renderGate()
+      toast('Signed in as ' + r.email)
+    })
+  }
+  function renderGate() {
+    var signedIn = !!(App.info && App.info.account && App.info.account.signedIn)
+    gate.classList.toggle('hidden', signedIn)
+    if (signedIn) return
+    fill(gate, h('div', { class: 'box' },
+      h('div', { class: 'mark' }, h('span', { text: '900' })),
+      h('h2', { text: 'Sign in to continue' }),
+      h('p', { text: 'A Google account is required so your servers, bots and settings follow you between Windows and Android.' }),
+      button('Sign in with Google', signInNow, 'primary')))
+  }
 
   function navButton(id, label, iconName, onclick, cls) {
     return h('button', { type: 'button', class: 'nav-btn ' + cls, 'data-page': id, onclick: onclick }, icon(iconName), h('span', { text: label }))
@@ -76,6 +103,7 @@
     applyTheme()
     eachPage(function (p) { if (p.config) p.config() })
     if (App.state) paintState(App.state)
+    renderGate() // covers signing out from the Settings page, not just the initial boot
   })
   on('state', function (m) {
     var old = App.state
@@ -147,7 +175,7 @@
       App.logs = info.logs
       App.state = info.state
       eachPage(function (p) { if (p.reset) p.reset() })
-      fire('config')
+      fire('config') // also re-renders the sign-in gate, via the 'config' listener below
       info.pending.forEach(function (m) { (m.ev === 'prompt' ? prompt : choose)(m) })
       var page = App.pages[App.current]
       if (page.show && !page.hide) page.show()
@@ -168,5 +196,8 @@
   navButtons.dashboard.classList.add('on')
   App.pages.dashboard.root.classList.add('on')
   App.pages.dashboard.shown = true
+  // shown immediately, before hello() has told us whether an account is already signed in, so there is
+  // never a moment where the dashboard is visible to someone who isn't signed in
+  fill(gate, h('div', { class: 'box' }, h('div', { class: 'mark' }, h('span', { text: '900' })), h('p', { class: 'muted', text: 'Loading…' })))
   hello()
 })()
