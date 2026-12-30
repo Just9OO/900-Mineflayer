@@ -540,6 +540,8 @@ const METHODS = {
   },
   shutdown: () => quit(),
   cloudSignIn: () => cloud.signIn(url => emit({ ev: 'open', url })).then(() => { dirty(); return { ...cloud.status(), config: safeConfig() } }),
+  cloudSignUp: ({ email, password }) => cloud.signUpEmail(email, password).then(() => { dirty(); return { ...cloud.status(), config: safeConfig() } }),
+  cloudSignInEmail: ({ email, password }) => cloud.signInEmail(email, password).then(() => { dirty(); return { ...cloud.status(), config: safeConfig() } }),
   cloudSignOut: () => { cloud.signOut(); dirty(); return cloud.status() },
   cloudSync: () => cloud.sync().then(() => { dirty(); return { ...cloud.status(), config: safeConfig() } }),
   cloudStatus: cloud.status,

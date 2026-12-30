@@ -145,6 +145,64 @@ function waitForCode(server, state) {
   })
 }
 
+// shared by every sign-in path (Google, email sign-in, email sign-up): stores the account, caches the
+// fresh idToken we were just handed so the very next call doesn't have to refresh it again, and then
+// either pulls down a returning user's cloud settings or pushes this device's settings up for a new one
+async function finishAuth(fb) {
+  cfg.account = { uid: fb.localId, email: fb.email, refreshToken: fb.refreshToken }
+  save()
+  idToken = fb.idToken
+  idTokenExpiry = Date.now() + Number(fb.expiresIn || 3600) * 1000
+
+  const cloud = await pullNow().catch(() => null)
+  if (cloud) {
+    Object.assign(cfg, cloud)
+    save()
+  } else {
+    await pushNow().catch(() => {})
+  }
+  return { email: fb.email }
+}
+
+// translates Firebase Auth's error codes into something worth showing someone, instead of e.g. "INVALID_LOGIN_CREDENTIALS"
+const AUTH_ERRORS = {
+  EMAIL_EXISTS: 'An account with that email already exists — sign in instead.',
+  EMAIL_NOT_FOUND: "That email doesn't have an account yet — sign up instead.",
+  INVALID_PASSWORD: 'Wrong password.',
+  INVALID_LOGIN_CREDENTIALS: 'Wrong email or password.',
+  INVALID_EMAIL: "That doesn't look like a valid email address.",
+  MISSING_PASSWORD: 'Enter a password.',
+  WEAK_PASSWORD: 'Use a password of at least 6 characters.',
+  TOO_MANY_ATTEMPTS_TRY_LATER: 'Too many attempts — wait a bit and try again.',
+}
+function friendlyAuthError(e) {
+  // Firebase Auth returns a bare code ("EMAIL_EXISTS") for most errors, but an older API still returns
+  // "WEAK_PASSWORD : Password should be at least 6 characters" for that one specific case
+  const code = (e && e.body && e.body.error && e.body.error.message) || ''
+  const msg = AUTH_ERRORS[code] || AUTH_ERRORS[code.split(' : ')[0]]
+  return Object.assign(new Error(msg || e.message || 'Sign-in failed.'), { cause: e })
+}
+
+async function signUpEmail(email, password) {
+  let fb
+  try {
+    fb = await req('POST', `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FIREBASE_API_KEY}`, {
+      body: { email, password, returnSecureToken: true },
+    })
+  } catch (e) { throw friendlyAuthError(e) }
+  return finishAuth(fb)
+}
+
+async function signInEmail(email, password) {
+  let fb
+  try {
+    fb = await req('POST', `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_API_KEY}`, {
+      body: { email, password, returnSecureToken: true },
+    })
+  } catch (e) { throw friendlyAuthError(e) }
+  return finishAuth(fb)
+}
+
 async function signIn(openUrl) {
   if (!OAUTH_CLIENT_ID) throw new Error('Sign-in is not available in this build.')
   const verifier = b64url(crypto.randomBytes(32))
@@ -166,20 +224,7 @@ async function signIn(openUrl) {
     body: { postBody: `id_token=${tok.id_token}&providerId=google.com`, requestUri: 'http://localhost', returnSecureToken: true },
   })
 
-  cfg.account = { uid: fb.localId, email: fb.email, refreshToken: fb.refreshToken }
-  save()
-  idToken = fb.idToken
-  idTokenExpiry = Date.now() + Number(fb.expiresIn || 3600) * 1000
-
-  // a returning user's cloud settings replace what's on this (new) device; a first-time signer-in pushes up instead
-  const cloud = await pullNow().catch(() => null)
-  if (cloud) {
-    Object.assign(cfg, cloud)
-    save()
-  } else {
-    await pushNow().catch(() => {})
-  }
-  return { email: fb.email }
+  return finishAuth(fb)
 }
 
 function signOut() {
@@ -200,4 +245,4 @@ function status() {
   return cfg.account ? { signedIn: true, email: cfg.account.email } : { signedIn: false, email: '' }
 }
 
-module.exports = { signIn, signOut, sync, status, markDirty }
+module.exports = { signIn, signUpEmail, signInEmail, signOut, sync, status, markDirty }

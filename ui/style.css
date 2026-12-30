@@ -69,10 +69,11 @@ h2 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacin
 .btn.small { min-height: 30px; padding: 0 10px; font-size: 12px; }
 .btn.icon { width: 38px; padding: 0; }
 .btn.icon svg { margin: 0; }
+.btn.link { background: none; border: none; color: var(--accent); font-weight: 500; text-decoration: underline; min-height: auto; padding: 0; }
 
 .field { display: block; margin-bottom: 10px; }
 .field > span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-input[type=text], input[type=password], input[type=number], input[type=search], select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 0 11px; height: 38px; outline: none; }
+input[type=text], input[type=password], input[type=number], input[type=search], input[type=email], select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 0 11px; height: 38px; outline: none; }
 textarea { height: 82px; padding: 8px 11px; resize: vertical; }
 /* no focus box after a tap; keyboard users still get one where the browser can tell them apart */
 button:focus { outline: none; }
@@ -149,6 +150,8 @@ option { background: var(--surface); }
 #gate h2 { font-size: 20px; margin-bottom: 8px; }
 #gate p { color: var(--muted); margin-bottom: 22px; }
 #gate .btn { width: 100%; }
+#gate .field { margin-bottom: 10px; text-align: left; }
+#gate .or { margin: 16px 0; font-size: 12px; }
 
 #modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, .6); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
 .dialog { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; width: 440px; max-width: 100%; max-height: 90%; display: flex; flex-direction: column; animation: rise .18s ease-out; }

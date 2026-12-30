@@ -1,7 +1,7 @@
 {
   "name": "900-mineflayer",
   "productName": "900 Mineflayer",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "Desktop app for managing Mineflayer bots",
   "author": "Just900",
   "private": true,

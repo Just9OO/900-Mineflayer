@@ -10,30 +10,55 @@
   var navButtons = {}
   var ready = false
 
-  // A signed-in Google account is required before the app can be used, so settings (and the servers,
-  // bots and passwords tied to them) always follow the person to their other device. This overlay sits
-  // on top of everything else until App.info.account.signedIn is true, and is rebuilt after every sign
-  // in/out so it reflects the current state even if the person signs out from the Settings page.
-  function signInNow() {
+  // A signed-in account is required before the app can be used, so settings (and the servers, bots and
+  // passwords tied to them) always follow the person to their other device. This overlay sits on top of
+  // everything else until App.info.account.signedIn is true, and is rebuilt after every sign in/out so
+  // it reflects the current state even if the person signs out from the Settings page. Email+password is
+  // the default path (fully in-app, no browser); "Continue with Google" stays as an alternative for
+  // people who'd rather use that — it still needs the system browser, since Google blocks its own
+  // sign-in page from being embedded inside another app.
+  var gateMode = 'signup'
+  function afterSignedIn(r, msg) {
+    if (!r) return
+    App.info.account = r
+    App.config = r.config
+    fire('config')
+    renderGate()
+    toast(msg)
+  }
+  function signInGoogle() {
     toast('Continue in the browser that just opened')
-    act('cloudSignIn', {}).then(function (r) {
-      if (!r) return
-      App.info.account = r
-      App.config = r.config
-      fire('config')
-      renderGate()
-      toast('Signed in as ' + r.email)
+    act('cloudSignIn', {}).then(function (r) { afterSignedIn(r, 'Signed in as ' + r.email) })
+  }
+  function submitPassword(email, password) {
+    if (!email || !password) return toast('Enter an email and a password', 'error')
+    var method = gateMode === 'signup' ? 'cloudSignUp' : 'cloudSignInEmail'
+    act(method, { email: email, password: password }).then(function (r) {
+      afterSignedIn(r, gateMode === 'signup' ? 'Account created' : 'Signed in as ' + r.email)
     })
   }
   function renderGate() {
     var signedIn = !!(App.info && App.info.account && App.info.account.signedIn)
     gate.classList.toggle('hidden', signedIn)
     if (signedIn) return
+    var isSignup = gateMode === 'signup'
+    var email = h('input', { type: 'email', placeholder: 'Email', autocomplete: 'email' })
+    var password = h('input', { type: 'password', placeholder: 'Password', autocomplete: isSignup ? 'new-password' : 'current-password' })
+    var submit = function () { submitPassword(email.value.trim(), password.value) }
+    password.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit() })
     fill(gate, h('div', { class: 'box' },
       h('div', { class: 'mark' }, h('span', { text: '900' })),
-      h('h2', { text: 'Sign in to continue' }),
-      h('p', { text: 'A Google account is required so your servers, bots and settings follow you between Windows and Android.' }),
-      button('Sign in with Google', signInNow, 'primary')))
+      h('h2', { text: isSignup ? 'Create an account' : 'Sign in' }),
+      h('p', { text: 'An account keeps your servers, bots and settings the same across Windows and Android.' }),
+      h('div', { class: 'field' }, email),
+      h('div', { class: 'field' }, password),
+      button(isSignup ? 'Sign up' : 'Sign in', submit, 'primary'),
+      h('div', { style: 'margin-top:12px' }, button(isSignup ? 'Already have an account? Sign in' : "Don't have an account? Sign up", function () {
+        gateMode = isSignup ? 'signin' : 'signup'
+        renderGate()
+      }, 'link')),
+      h('p', { class: 'muted or', text: 'or' }),
+      button('Continue with Google', signInGoogle)))
   }
 
   function navButton(id, label, iconName, onclick, cls) {
