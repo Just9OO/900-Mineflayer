@@ -61,6 +61,45 @@ def needed(binary):
     return [line.split('[', 1)[1].rstrip(']') for line in out.splitlines() if '(NEEDED)' in line]
 
 
+def ca_bundle(work):
+    # Node's TLS code falls back to the system's own trust store in a Termux-built binary like this one,
+    # and a normal Android app has no such store at all (Termux's is private to Termux's own package, at
+    # a path that only exists if Termux itself is installed) - every HTTPS request the engine makes (to
+    # Firebase, Google and GitHub) would otherwise fail with "unable to get local issuer certificate".
+    # Termux's own ca-certificates package ships the individual trusted certificates (not yet combined
+    # into one file - that normally happens in a postinst script we aren't running), so this combines
+    # them into the one PEM bundle SSL_CERT_FILE points Engine.java's launched process at.
+    name = 'ca-certificates'
+    index = None
+    for arch in ('all', 'aarch64', 'arm', 'x86_64'):
+        try:
+            candidate = package_index(arch)
+        except Exception:
+            continue
+        if name in candidate:
+            index = candidate
+            break
+    if index is None:
+        raise SystemExit(f'{name} is not in the Termux package index (checked all, aarch64, arm, x86_64)')
+    data = fetch(f"{REPO}/{index[name]['Filename']}")
+    if hashlib.sha256(data).hexdigest() != index[name]['SHA256']:
+        raise SystemExit(f'checksum mismatch for {name}')
+    deb = work / f'{name}.deb'
+    deb.write_bytes(data)
+    tree = work / 'ca-certificates'
+    subprocess.run(['dpkg-deb', '-x', str(deb), str(tree)], check=True)
+    certs = sorted(tree.rglob('*.crt'))
+    if not certs:
+        raise SystemExit(f'no certificates found in the {name} package')
+    assets = APP / 'main' / 'assets'
+    assets.mkdir(parents=True, exist_ok=True)
+    with open(assets / 'cacert.pem', 'wb') as out:
+        for cert in certs:
+            out.write(cert.read_bytes())
+            out.write(b'\n')
+    print(f'cacert.pem: {len(certs)} certificates')
+
+
 def node_runtime(flavor, abi, arch, work):
     index = package_index(arch)
     node = 'nodejs-lts' if 'nodejs-lts' in index else 'nodejs'
@@ -142,6 +181,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         engine_bundle(work)
+        ca_bundle(work)
         for flavor, (abi, arch) in ABIS.items():
             node_runtime(flavor, abi, arch, work)
 

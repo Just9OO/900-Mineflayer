@@ -90,6 +90,14 @@ final class Engine {
             builder.environment().put("HOME", data.getAbsolutePath());
             builder.environment().put("TMPDIR", context.getCacheDir().getAbsolutePath());
             builder.environment().put("OPENSSL_CONF", "/dev/null");
+            // this Node build has no system trust store to fall back on inside our app's sandbox (Termux
+            // has its own, at a path that doesn't exist here), so every HTTPS call - sign-in, settings
+            // sync, update checks - would otherwise fail with "unable to get local issuer certificate".
+            // Both variables point at the same bundle (see ca_bundle() in prepare-android.py): whichever
+            // one Node's TLS code actually consults, this covers it.
+            String cacert = new File(runtime, "cacert.pem").getAbsolutePath();
+            builder.environment().put("SSL_CERT_FILE", cacert);
+            builder.environment().put("NODE_EXTRA_CA_CERTS", cacert);
             builder.environment().put("MCBOT_APP", "1");
             builder.environment().put("MCBOT_DATA", data.getAbsolutePath());
             builder.environment().put("MCBOT_DNS", String.join(",", dnsServers()));
@@ -233,8 +241,18 @@ final class Engine {
         String dir = new File(context.getApplicationInfo().nativeLibraryDir).getName();
         String abi = dir.equals("arm64") ? "arm64-v8a" : dir.equals("arm") ? "armeabi-v7a" : dir;
         unzip("rt-" + abi + ".zip", new File(target, "lib"));
+        copyAsset("cacert.pem", new File(target, "cacert.pem"));
         if (!done.createNewFile()) throw new IOException("cannot finish unpacking");
         return target;
+    }
+
+    // a plain (non-zipped) asset, as opposed to unzip() below
+    private void copyAsset(String asset, File to) throws IOException {
+        try (InputStream in = context.getAssets().open(asset); OutputStream out = new FileOutputStream(to)) {
+            byte[] buffer = new byte[65536];
+            int n;
+            while ((n = in.read(buffer)) > 0) out.write(buffer, 0, n);
+        }
     }
 
     private void unzip(String asset, File to) throws IOException {

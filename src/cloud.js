@@ -126,7 +126,11 @@ function authUrl(port, challenge, state) {
 const PAGE = ok => `<!doctype html><html><body style="font:16px sans-serif;background:#0c0d10;color:#eceef2;display:flex;height:100vh;align-items:center;justify-content:center;text-align:center">
 <div>${ok ? 'Signed in. You can close this tab and go back to 900 Mineflayer.' : 'Sign-in failed. You can close this tab and try again.'}</div></body></html>`
 
-// opens a one-shot local server on 127.0.0.1 to catch Google's redirect; nothing outside this device can reach it
+// opens a one-shot local server on 127.0.0.1 to catch Google's redirect; nothing outside this device can
+// reach it. The page it shows only confirms Google sent back something that looks right - it does not
+// keep the browser tab open waiting for the token exchange and Firebase call that still have to happen
+// after this, so the caller finishes the response itself (see respond() below) once it knows the real
+// outcome, instead of this claiming success for a sign-in that can still fail a moment later.
 function waitForCode(server, state) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => { server.close(); reject(new Error('timed out waiting for sign-in')) }, 180000)
@@ -135,12 +139,10 @@ function waitForCode(server, state) {
       const code = u.searchParams.get('code')
       const gotState = u.searchParams.get('state')
       const err = u.searchParams.get('error')
-      response.end(PAGE(!err && code && gotState === state))
       clearTimeout(timer)
       server.close()
-      if (err) return reject(new Error(err))
-      if (!code || gotState !== state) return reject(new Error('bad response from Google'))
-      resolve(code)
+      if (err || !code || gotState !== state) { response.end(PAGE(false)); return reject(new Error(err || 'bad response from Google')) }
+      resolve({ code, respond: ok => response.end(PAGE(ok)) })
     })
   })
 }
@@ -213,18 +215,25 @@ async function signIn(openUrl) {
   const port = server.address().port
   const waiting = waitForCode(server, state)
   openUrl(authUrl(port, challenge, state))
-  const code = await waiting
+  const { code, respond } = await waiting
 
-  const tok = await req('POST', 'https://oauth2.googleapis.com/token', {
-    body: `code=${encodeURIComponent(code)}&client_id=${OAUTH_CLIENT_ID}&client_secret=${OAUTH_CLIENT_SECRET}` +
-      `&redirect_uri=${encodeURIComponent(`http://localhost:${port}`)}&grant_type=authorization_code&code_verifier=${verifier}`,
-  })
+  try {
+    const tok = await req('POST', 'https://oauth2.googleapis.com/token', {
+      body: `code=${encodeURIComponent(code)}&client_id=${OAUTH_CLIENT_ID}&client_secret=${OAUTH_CLIENT_SECRET}` +
+        `&redirect_uri=${encodeURIComponent(`http://localhost:${port}`)}&grant_type=authorization_code&code_verifier=${verifier}`,
+    })
 
-  const fb = await req('POST', `https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${FIREBASE_API_KEY}`, {
-    body: { postBody: `id_token=${tok.id_token}&providerId=google.com`, requestUri: 'http://localhost', returnSecureToken: true },
-  })
+    const fb = await req('POST', `https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${FIREBASE_API_KEY}`, {
+      body: { postBody: `id_token=${tok.id_token}&providerId=google.com`, requestUri: 'http://localhost', returnSecureToken: true },
+    })
 
-  return finishAuth(fb)
+    const result = await finishAuth(fb)
+    respond(true)
+    return result
+  } catch (e) {
+    respond(false)
+    throw e
+  }
 }
 
 function signOut() {
