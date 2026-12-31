@@ -1,0 +1,14 @@
+ok  hello returns settings and the command list
+ok  main account joined (MC 1.21.4)
+ok  chat is sent and received
+ok  inventory is readable
+ok  player list is readable
+ok  movement controls move the bot
+ok  passwords do not appear in logs
+ok  stop disconnects
+ok  three bots joined
+ok  restart rejoins the bots
+ok  export leaves passwords out
+ok  reset restores defaults
+ok  log file has no passwords
+engine check passed

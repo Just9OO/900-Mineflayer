@@ -1,0 +1,346 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preArm32ReleaseBuild UP-TO-DATE
+> Task :app:generateArm32ReleaseResValues
+> Task :app:javaPreCompileArm32Release
+> Task :app:checkArm32ReleaseAarMetadata
+> Task :app:mapArm32ReleaseSourceSetPaths
+> Task :app:generateArm32ReleaseResources
+> Task :app:packageArm32ReleaseResources
+> Task :app:mergeArm32ReleaseResources
+> Task :app:createArm32ReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksArm32Release
+> Task :app:parseArm32ReleaseLocalResources
+
+> Task :app:processArm32ReleaseMainManifest
+/home/runner/work/900-Mineflayer/900-Mineflayer/android/app/src/main/AndroidManifest.xml:13:9-41 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processArm32ReleaseManifest
+> Task :app:extractProguardFiles
+> Task :app:mergeArm32ReleaseJniLibFolders
+> Task :app:mergeArm32ReleaseArtProfile
+> Task :app:desugarArm32ReleaseFileDependencies
+> Task :app:processArm32ReleaseManifestForPackage
+> Task :app:checkArm32ReleaseDuplicateClasses
+> Task :app:mergeArm32ReleaseStartupProfile
+> Task :app:mergeArm32ReleaseNativeLibs
+> Task :app:mergeArm32ReleaseShaders
+> Task :app:mergeExtDexArm32Release
+> Task :app:compileArm32ReleaseShaders NO-SOURCE
+> Task :app:generateArm32ReleaseAssets UP-TO-DATE
+> Task :app:stripArm32ReleaseDebugSymbols
+> Task :app:processArm32ReleaseResources
+> Task :app:mergeArm32ReleaseAssets
+
+> Task :app:compileArm32ReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:generateArm32ReleaseLintVitalReportModel
+> Task :app:extractArm32ReleaseNativeSymbolTables
+> Task :app:dexBuilderArm32Release
+> Task :app:mergeArm32ReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:mergeArm32ReleaseGlobalSynthetics
+> Task :app:extractArm32ReleaseVersionControlInfo
+> Task :app:processArm32ReleaseJavaRes NO-SOURCE
+> Task :app:mergeArm32ReleaseJavaResource
+> Task :app:mergeDexArm32Release
+> Task :app:compileArm32ReleaseArtProfile
+> Task :app:collectArm32ReleaseDependencies
+> Task :app:sdkArm32ReleaseDependencyData
+> Task :app:compressArm32ReleaseAssets
+> Task :app:validateSigningArm32Release
+> Task :app:writeArm32ReleaseAppMetadata
+> Task :app:writeArm32ReleaseSigningConfigVersions
+> Task :app:optimizeArm32ReleaseResources
+> Task :app:preArm64ReleaseBuild UP-TO-DATE
+> Task :app:checkArm64ReleaseAarMetadata
+> Task :app:javaPreCompileArm64Release
+> Task :app:generateArm64ReleaseResValues
+> Task :app:mapArm64ReleaseSourceSetPaths
+> Task :app:generateArm64ReleaseResources
+> Task :app:packageArm64ReleaseResources
+> Task :app:mergeArm64ReleaseResources
+> Task :app:parseArm64ReleaseLocalResources
+> Task :app:createArm64ReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksArm64Release
+
+> Task :app:processArm64ReleaseMainManifest
+/home/runner/work/900-Mineflayer/900-Mineflayer/android/app/src/main/AndroidManifest.xml:13:9-41 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processArm64ReleaseManifest
+> Task :app:mergeArm64ReleaseJniLibFolders
+> Task :app:processArm64ReleaseManifestForPackage
+> Task :app:mergeArm64ReleaseNativeLibs
+> Task :app:processArm64ReleaseResources
+> Task :app:stripArm64ReleaseDebugSymbols
+
+> Task :app:compileArm64ReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:generateArm64ReleaseLintVitalReportModel
+> Task :app:extractArm64ReleaseNativeSymbolTables
+> Task :app:mergeArm64ReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:mergeArm64ReleaseArtProfile
+> Task :app:desugarArm64ReleaseFileDependencies
+> Task :app:dexBuilderArm64Release
+> Task :app:mergeArm64ReleaseGlobalSynthetics
+> Task :app:packageArm32Release
+> Task :app:createArm32ReleaseApkListingFileRedirect
+> Task :app:mergeArm64ReleaseStartupProfile
+> Task :app:checkArm64ReleaseDuplicateClasses
+> Task :app:mergeArm64ReleaseShaders
+> Task :app:mergeExtDexArm64Release
+> Task :app:compileArm64ReleaseShaders NO-SOURCE
+> Task :app:generateArm64ReleaseAssets UP-TO-DATE
+> Task :app:mergeArm64ReleaseAssets
+> Task :app:mergeDexArm64Release
+> Task :app:compileArm64ReleaseArtProfile
+> Task :app:extractArm64ReleaseVersionControlInfo
+> Task :app:processArm64ReleaseJavaRes NO-SOURCE
+> Task :app:mergeArm64ReleaseJavaResource
+> Task :app:optimizeArm64ReleaseResources
+> Task :app:collectArm64ReleaseDependencies
+> Task :app:sdkArm64ReleaseDependencyData
+> Task :app:validateSigningArm64Release
+> Task :app:writeArm64ReleaseAppMetadata
+> Task :app:writeArm64ReleaseSigningConfigVersions
+> Task :app:preUniversalReleaseBuild UP-TO-DATE
+> Task :app:javaPreCompileUniversalRelease
+> Task :app:checkUniversalReleaseAarMetadata
+> Task :app:generateUniversalReleaseResValues
+> Task :app:mapUniversalReleaseSourceSetPaths
+> Task :app:generateUniversalReleaseResources
+> Task :app:mergeUniversalReleaseResources
+> Task :app:packageUniversalReleaseResources
+> Task :app:parseUniversalReleaseLocalResources
+> Task :app:createUniversalReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksUniversalRelease
+
+> Task :app:processUniversalReleaseMainManifest
+/home/runner/work/900-Mineflayer/900-Mineflayer/android/app/src/main/AndroidManifest.xml:13:9-41 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:compressArm64ReleaseAssets
+> Task :app:processUniversalReleaseManifest
+> Task :app:processUniversalReleaseManifestForPackage
+> Task :app:processUniversalReleaseResources
+> Task :app:lintVitalAnalyzeArm64Release
+> Task :app:lintVitalAnalyzeArm32Release
+
+> Task :app:compileUniversalReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:lintVitalReportArm32Release
+> Task :app:generateUniversalReleaseLintVitalReportModel
+> Task :app:lintVitalReportArm64Release
+> Task :app:lintVitalArm32Release
+> Task :app:assembleArm32Release
+> Task :app:lintVitalArm64Release
+> Task :app:mergeUniversalReleaseJniLibFolders
+> Task :app:checkUniversalReleaseDuplicateClasses
+> Task :app:lintVitalAnalyzeUniversalRelease
+> Task :app:dexBuilderUniversalRelease
+> Task :app:desugarUniversalReleaseFileDependencies
+> Task :app:mergeUniversalReleaseStartupProfile
+> Task :app:mergeExtDexUniversalRelease
+> Task :app:mergeUniversalReleaseNativeLibs
+> Task :app:lintVitalReportUniversalRelease
+> Task :app:lintVitalUniversalRelease
+> Task :app:mergeUniversalReleaseArtProfile
+> Task :app:mergeDexUniversalRelease
+> Task :app:mergeUniversalReleaseGlobalSynthetics
+> Task :app:mergeUniversalReleaseShaders
+> Task :app:stripUniversalReleaseDebugSymbols
+> Task :app:compileUniversalReleaseArtProfile
+> Task :app:compileUniversalReleaseShaders NO-SOURCE
+> Task :app:generateUniversalReleaseAssets UP-TO-DATE
+> Task :app:extractUniversalReleaseNativeSymbolTables
+> Task :app:mergeUniversalReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:mergeUniversalReleaseAssets
+> Task :app:extractUniversalReleaseVersionControlInfo
+> Task :app:processUniversalReleaseJavaRes NO-SOURCE
+> Task :app:packageArm64Release
+> Task :app:createArm64ReleaseApkListingFileRedirect
+> Task :app:assembleArm64Release
+> Task :app:collectUniversalReleaseDependencies
+> Task :app:sdkUniversalReleaseDependencyData
+> Task :app:validateSigningUniversalRelease
+> Task :app:writeUniversalReleaseAppMetadata
+> Task :app:writeUniversalReleaseSigningConfigVersions
+> Task :app:preX64ReleaseBuild UP-TO-DATE
+> Task :app:mergeUniversalReleaseJavaResource
+> Task :app:javaPreCompileX64Release
+> Task :app:optimizeUniversalReleaseResources
+> Task :app:checkX64ReleaseAarMetadata
+> Task :app:generateX64ReleaseResValues
+> Task :app:mapX64ReleaseSourceSetPaths
+> Task :app:generateX64ReleaseResources
+> Task :app:packageX64ReleaseResources
+> Task :app:createX64ReleaseCompatibleScreenManifests
+> Task :app:mergeX64ReleaseResources
+> Task :app:extractDeepLinksX64Release
+> Task :app:parseX64ReleaseLocalResources
+
+> Task :app:processX64ReleaseMainManifest
+/home/runner/work/900-Mineflayer/900-Mineflayer/android/app/src/main/AndroidManifest.xml:13:9-41 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processX64ReleaseManifest
+> Task :app:mergeX64ReleaseJniLibFolders
+> Task :app:checkX64ReleaseDuplicateClasses
+> Task :app:processX64ReleaseManifestForPackage
+> Task :app:desugarX64ReleaseFileDependencies
+> Task :app:mergeX64ReleaseStartupProfile
+> Task :app:mergeExtDexX64Release
+> Task :app:compressUniversalReleaseAssets
+> Task :app:mergeX64ReleaseArtProfile
+> Task :app:mergeX64ReleaseNativeLibs
+> Task :app:mergeX64ReleaseShaders
+> Task :app:processX64ReleaseResources
+> Task :app:stripX64ReleaseDebugSymbols
+
+> Task :app:compileX64ReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:generateX64ReleaseLintVitalReportModel
+> Task :app:extractX64ReleaseNativeSymbolTables
+> Task :app:dexBuilderX64Release
+> Task :app:mergeX64ReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:mergeX64ReleaseGlobalSynthetics
+> Task :app:compileX64ReleaseShaders NO-SOURCE
+> Task :app:generateX64ReleaseAssets UP-TO-DATE
+> Task :app:mergeDexX64Release
+> Task :app:mergeX64ReleaseAssets
+> Task :app:compileX64ReleaseArtProfile
+> Task :app:extractX64ReleaseVersionControlInfo
+> Task :app:processX64ReleaseJavaRes NO-SOURCE
+> Task :app:lintVitalAnalyzeX64Release
+> Task :app:mergeX64ReleaseJavaResource
+> Task :app:lintVitalReportX64Release
+> Task :app:lintVitalX64Release
+> Task :app:collectX64ReleaseDependencies
+> Task :app:sdkX64ReleaseDependencyData
+> Task :app:validateSigningX64Release
+> Task :app:writeX64ReleaseAppMetadata
+> Task :app:writeX64ReleaseSigningConfigVersions
+> Task :app:preUniversalDebugBuild UP-TO-DATE
+> Task :app:mergeUniversalDebugNativeDebugMetadata NO-SOURCE
+> Task :app:optimizeX64ReleaseResources
+> Task :app:checkUniversalDebugAarMetadata
+> Task :app:generateUniversalDebugResValues
+> Task :app:mapUniversalDebugSourceSetPaths
+> Task :app:generateUniversalDebugResources
+> Task :app:javaPreCompileUniversalDebug
+> Task :app:packageUniversalDebugResources
+> Task :app:mergeUniversalDebugResources
+> Task :app:createUniversalDebugCompatibleScreenManifests
+> Task :app:parseUniversalDebugLocalResources
+> Task :app:extractDeepLinksUniversalDebug
+
+> Task :app:processUniversalDebugMainManifest
+/home/runner/work/900-Mineflayer/900-Mineflayer/android/app/src/main/AndroidManifest.xml:13:9-41 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processUniversalDebugManifest
+> Task :app:compressX64ReleaseAssets
+> Task :app:processUniversalDebugManifestForPackage
+> Task :app:mergeUniversalDebugShaders
+> Task :app:compileUniversalDebugShaders NO-SOURCE
+> Task :app:generateUniversalDebugAssets UP-TO-DATE
+> Task :app:processUniversalDebugResources
+> Task :app:mergeUniversalDebugAssets
+
+> Task :app:compileUniversalDebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:packageUniversalRelease
+> Task :app:createUniversalReleaseApkListingFileRedirect
+> Task :app:assembleUniversalRelease
+> Task :app:desugarUniversalDebugFileDependencies
+> Task :app:checkUniversalDebugDuplicateClasses
+> Task :app:dexBuilderUniversalDebug
+> Task :app:mergeExtDexUniversalDebug
+> Task :app:mergeLibDexUniversalDebug
+> Task :app:processUniversalDebugJavaRes NO-SOURCE
+> Task :app:mergeUniversalDebugJavaResource
+> Task :app:mergeProjectDexUniversalDebug
+> Task :app:mergeUniversalDebugJniLibFolders
+> Task :app:validateSigningUniversalDebug
+> Task :app:writeUniversalDebugAppMetadata
+> Task :app:compressUniversalDebugAssets
+> Task :app:writeUniversalDebugSigningConfigVersions
+> Task :app:preX64DebugBuild UP-TO-DATE
+> Task :app:mergeX64DebugNativeDebugMetadata NO-SOURCE
+> Task :app:javaPreCompileX64Debug
+> Task :app:checkX64DebugAarMetadata
+> Task :app:packageX64Release
+> Task :app:mergeUniversalDebugNativeLibs
+> Task :app:createX64ReleaseApkListingFileRedirect
+> Task :app:assembleX64Release
+> Task :app:assembleRelease
+> Task :app:generateX64DebugResValues
+> Task :app:mapX64DebugSourceSetPaths
+> Task :app:generateX64DebugResources
+> Task :app:mergeX64DebugResources
+> Task :app:packageX64DebugResources
+> Task :app:createX64DebugCompatibleScreenManifests
+> Task :app:parseX64DebugLocalResources
+> Task :app:extractDeepLinksX64Debug
+
+> Task :app:processX64DebugMainManifest
+/home/runner/work/900-Mineflayer/900-Mineflayer/android/app/src/main/AndroidManifest.xml:13:9-41 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+
+> Task :app:processX64DebugManifest
+> Task :app:stripUniversalDebugDebugSymbols
+> Task :app:mergeX64DebugShaders
+> Task :app:compileX64DebugShaders NO-SOURCE
+> Task :app:generateX64DebugAssets UP-TO-DATE
+> Task :app:mergeX64DebugAssets
+> Task :app:processX64DebugManifestForPackage
+> Task :app:processX64DebugResources
+> Task :app:checkX64DebugDuplicateClasses
+
+> Task :app:compileX64DebugJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:desugarX64DebugFileDependencies
+> Task :app:mergeExtDexX64Debug
+> Task :app:mergeLibDexX64Debug
+> Task :app:dexBuilderX64Debug
+> Task :app:compressX64DebugAssets
+> Task :app:processX64DebugJavaRes NO-SOURCE
+> Task :app:mergeProjectDexX64Debug
+> Task :app:mergeX64DebugJavaResource
+> Task :app:mergeX64DebugJniLibFolders
+> Task :app:validateSigningX64Debug
+> Task :app:writeX64DebugAppMetadata
+> Task :app:writeX64DebugSigningConfigVersions
+> Task :app:mergeX64DebugNativeLibs
+> Task :app:stripX64DebugDebugSymbols
+> Task :app:packageUniversalDebug
+> Task :app:createUniversalDebugApkListingFileRedirect
+> Task :app:assembleUniversalDebug
+> Task :app:packageX64Debug
+> Task :app:createX64DebugApkListingFileRedirect
+> Task :app:assembleX64Debug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798700911940.json
+[Incubating] Problems report is available at: file:///home/runner/work/900-Mineflayer/900-Mineflayer/android/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 25s
+247 actionable tasks: 247 executed

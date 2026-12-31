@@ -1,0 +1,18 @@
+{
+  "engine": {
+    "result": "success",
+    "outputs": {}
+  },
+  "android-build": {
+    "result": "success",
+    "outputs": {}
+  },
+  "android-test": {
+    "result": "success",
+    "outputs": {}
+  },
+  "windows": {
+    "result": "success",
+    "outputs": {}
+  }
+}

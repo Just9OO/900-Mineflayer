@@ -1,0 +1,7 @@
+--------- beginning of main
+--------- beginning of system
+12-31 07:10:37.756  2674  2674 I chromium: [INFO:library_loader_hooks.cc(143)] Chromium logging enabled: level = 0, default verbosity = 0
+12-31 07:10:40.537  2674  2674 I M900    : engine ready
+12-31 07:10:41.535  2674  2674 I M900    : status offline
+12-31 07:10:43.176  2674  2674 I M900    : status joining
+12-31 07:10:44.032  2674  2674 I M900    : status online

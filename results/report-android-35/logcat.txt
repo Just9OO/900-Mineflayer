@@ -1,0 +1,19 @@
+--------- beginning of main
+12-31 07:11:30.700  2508  2557 I chromium: [1231/071130.697250:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-31 07:11:30.701  2508  2557 I chromium: [1231/071130.701477:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-31 07:11:32.791  2587  2629 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+12-31 07:11:32.791  2587  2629 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+12-31 07:11:37.558  1608  2873 W chromium: [1231/071137.558864:WARNING:url_request_context_config.cc(716)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+12-31 07:11:37.558  1608  2873 W chromium: 
+12-31 07:11:46.670  2508  2508 I M900    : engine ready
+12-31 07:11:47.653  2508  2508 I M900    : status offline
+12-31 07:11:48.651  2508  2508 I M900    : status joining
+12-31 07:11:52.091  2508  2508 I M900    : status online
+12-31 07:12:00.747  1608  3610 W chromium: [1231/071200.747758:WARNING:url_request_context_config.cc(716)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+12-31 07:12:00.747  1608  3610 W chromium: 
+12-31 07:12:01.109  1608  3618 I chromium: [1231/071201.102887:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-31 07:12:01.111  1608  3618 I chromium: [1231/071201.111928:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-31 07:12:02.300  1608  3639 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.google.android.googlequicksearchbox/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-31 07:12:02.302  1608  3639 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-31 07:12:02.311  1608  3635 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.google.android.googlequicksearchbox/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-31 07:12:02.311  1608  3635 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
