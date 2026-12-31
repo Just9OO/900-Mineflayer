@@ -88,16 +88,24 @@ def ca_bundle(work):
     deb.write_bytes(data)
     tree = work / 'ca-certificates'
     subprocess.run(['dpkg-deb', '-x', str(deb), str(tree)], check=True)
-    certs = sorted(tree.rglob('*.crt'))
+    # the package may ship individual certificates (various extensions across distros) or - since it's
+    # Termux, which can't run a postinst trigger like update-ca-certificates either - already combined
+    # into one bundle; either shape is turned into the same single cacert.pem
+    combined = next((f for f in tree.rglob('*') if f.is_file() and f.name in ('cert.pem', 'ca-bundle.pem', 'ca-certificates.crt')), None)
+    certs = [combined] if combined else sorted(f for ext in ('*.crt', '*.pem', '*.cer') for f in tree.rglob(ext))
     if not certs:
-        raise SystemExit(f'no certificates found in the {name} package')
+        print('ca-certificates package contents:')
+        for f in sorted(tree.rglob('*')):
+            if f.is_file():
+                print(' ', f.relative_to(tree))
+        raise SystemExit(f'no certificates found in the {name} package (see file listing above)')
     assets = APP / 'main' / 'assets'
     assets.mkdir(parents=True, exist_ok=True)
     with open(assets / 'cacert.pem', 'wb') as out:
         for cert in certs:
             out.write(cert.read_bytes())
             out.write(b'\n')
-    print(f'cacert.pem: {len(certs)} certificates')
+    print(f'cacert.pem: from {", ".join(sorted(c.name for c in certs)) if combined else f"{len(certs)} certificates"}')
 
 
 def node_runtime(flavor, abi, arch, work):
